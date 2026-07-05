@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Q-Macs Editor is a native macOS workspace for encrypted notes, programmable buffers, and offline-first knowledge work."
+    />
+    <meta name="theme-color" content="#173b49" />
+    <meta property="og:title" content="Q-Macs Editor" />
+    <meta
+      property="og:description"
+      content="Post-quantum-minded encrypted notes and programmable workflows for macOS."
+    />
+    <meta property="og:image" content="/assets/qmacs-editor.png" />
+    <title>Q-Macs Editor</title>
+    <link rel="icon" href="/assets/qmacs-icon.png" />
+    <link rel="apple-touch-icon" href="/assets/qmacs-icon.png" />
+  </head>
+  <body>
+    <nav class="topbar" aria-label="Main navigation">
+      <a class="brand" href="#top" aria-label="Q-Macs Editor home">
+        <img src="/assets/qmacs-icon.png" alt="" />
+        <span>Q-Macs Editor</span>
+      </a>
+      <div class="navlinks">
+        <a href="#security">Security</a>
+        <a href="#rqmod">RQmod</a>
+        <a href="#themes">Themes</a>
+        <a href="#workspace">Workspace</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="#release">Release</a>
+      </div>
+    </nav>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-media" aria-hidden="true"></div>
+        <div class="hero-scrim" aria-hidden="true"></div>
+        <div class="hero-content">
+          <img class="hero-icon" src="/assets/qmacs-icon.png" alt="" />
+          <p class="eyebrow">Native macOS encrypted editor</p>
+          <h1 id="hero-title">Q-Macs Editor</h1>
+          <p class="hero-copy">
+            A post-quantum-minded workspace for encrypted notes, programmable buffers, and offline-first knowledge work.
+          </p>
+          <div class="hero-actions" aria-label="Primary actions">
+            <a class="button primary" href="#release">Get the macOS build</a>
+            <a class="button secondary" href="#workspace">View workspace</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section intro" id="security" aria-labelledby="security-title">
+        <div class="section-inner two-column">
+          <div>
+            <p class="eyebrow">Built for local trust</p>
+            <h2 id="security-title">Encrypted first, extensible second.</h2>
+          </div>
+          <div class="intro-copy">
+            <p>
+              Q-Macs keeps ordinary editable files separate from a password-gated encrypted vault. Create a vault with a master password, store it in the default <code>~/.qmacs</code> folder or any folder you choose, then unlock it only when protected buffers are needed.
+            </p>
+            <p>
+              The current core uses Argon2id key derivation and XChaCha20-Poly1305 authenticated encryption. Master passwords are not stored: vault.qmacs stores only an encrypted verifier, and password changes re-encrypt the vault under the new password.
+            </p>
+            <p>
+              Vault creation and password rotation enforce password-strength checks. MFA can be configured with RFC 6238 TOTP or a security-key code, including a YubiKey static password slot.
+            </p>
+            <p>
+              PQC sync and signature gates are designed into the architecture. The app is useful without accounts, network access, or cloud sync.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section proof" aria-label="Cryptographic posture">
+        <div class="section-inner proof-grid">
+          <article>
+            <strong>XChaCha20-Poly1305</strong>
+            <span>Authenticated local encryption for vault payloads and buffer snapshots.</span>
+          </article>
+          <article>
+            <strong>Argon2id</strong>
+            <span>Memory-hard password derivation in the Rust core.</span>
+          </article>
+          <article>
+            <strong>PQC-ready gates</strong>
+            <span>ML-KEM and ML-DSA integration points are explicit in the security model.</span>
+          </article>
+          <article>
+            <strong>Offline by default</strong>
+            <span>No account or server dependency in the current macOS build.</span>
+          </article>
+          <article>
+            <strong>Vault folder choice</strong>
+            <span>Use the default ~/.qmacs location or pick a folder for vault.qmacs.</span>
+          </article>
+          <article>
+            <strong>Password rewrap</strong>
+            <span>Change the master password by re-encrypting the vault, with no plaintext password storage.</span>
+          </article>
+          <article>
+            <strong>MFA ready</strong>
+            <span>Require TOTP or a security-key code in addition to the master password.</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="section rqmod" id="rqmod" aria-labelledby="rqmod-title">
+        <div class="section-inner rqmod-layout">
+          <div>
+            <p class="eyebrow">RQmod syntax</p>
+            <h2 id="rqmod-title">Post-quantum risk models as editable text.</h2>
+            <p>
+              Q-Macs Editor now includes an RQmod buffer mode for `.rqmod` audit models. Write target declarations, Transit / Use / Rest layers, QARS-NI scoring windows, optional quantum backend settings, and evidence outputs in one encrypted workspace.
+            </p>
+            <div class="rqmod-pills" aria-label="RQmod capabilities">
+              <span>.rqmod buffers</span>
+              <span>QARS-NI</span>
+              <span>CBOM</span>
+              <span>QASM2</span>
+              <span>ResilQ IR</span>
+            </div>
+          </div>
+          <div class="syntax-card" aria-label="RQmod syntax example">
+<pre><code><span class="code-key">audit</span> <span class="code-string">"qmacs-vault-migration"</span> {
+  <span class="code-key">targets</span> = [<span class="code-string">"vault.local"</span>, <span class="code-string">"sync-relay.internal"</span>]
+
+  <span class="code-key">layers</span> {
+    <span class="code-type">transit</span> { tls, ssh, certs }
+    <span class="code-type">use</span>     { openssl, jwt, runtime }
+    <span class="code-type">rest</span>    { vault, backups, kms }
+  }
+
+  <span class="code-key">score</span> <span class="code-type">qars_ni</span> {
+    mosca { t_protect=<span class="code-string">"24mo"</span>; t_data=<span class="code-string">"10y"</span> }
+  }
+
+  <span class="code-key">backend</span> <span class="code-type">quantum</span> { emit = qasm2; max_width = <span class="code-number">3</span> }
+  <span class="code-key">output</span> { formats = [json, cbom, qasm] }
+}</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="section themes" id="themes" aria-labelledby="themes-title">
+        <div class="section-inner themes-layout">
+          <div>
+            <p class="eyebrow">Editor appearance</p>
+            <h2 id="themes-title">Theme support for encrypted editing.</h2>
+            <p>
+              Q-Macs Editor supports themes across the editor, inspector, and syntax preview. It includes Light, Dark, and Q-Macs palettes, plus a local JSON theme importer for custom editor colors. Syntax mode can stay automatic or be pinned to Plain Text, Markdown, Lisp, or RQmod.
+            </p>
+            <div class="theme-pills" aria-label="Theme and syntax options">
+              <span>Light</span>
+              <span>Dark</span>
+              <span>Q-Macs</span>
+              <span>Custom JSON</span>
+              <span>Syntax picker</span>
+            </div>
+          </div>
+          <div class="theme-console" aria-label="Q-Macs theme preview">
+            <div class="theme-console-bar">
+              <span>Q-Macs</span>
+              <div class="theme-swatches" aria-hidden="true">
+                <i style="--swatch:#1c1c1c"></i>
+                <i style="--swatch:#282828"></i>
+                <i style="--swatch:#8cd0d3"></i>
+                <i style="--swatch:#6fb86f"></i>
+                <i style="--swatch:#f0dfaf"></i>
+                <i style="--swatch:#cc9393"></i>
+              </div>
+            </div>
+<pre><code><span class="qmacs-key">audit</span> <span class="qmacs-string">"vault"</span> {
+  <span class="qmacs-key">score</span> <span class="qmacs-type">qars_ni</span> {
+    mosca { t_quantum=<span class="qmacs-number">"96mo"</span> }
+  }
+  <span class="qmacs-key">theme</span> = <span class="qmacs-string">"custom-json"</span>
+}</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="section workspace" id="workspace" aria-labelledby="workspace-title">
+        <div class="section-inner">
+          <div class="section-heading">
+            <p class="eyebrow">Programmable knowledge work</p>
+            <h2 id="workspace-title">Buffers, Lisp queries, and a quiet Mac-native surface.</h2>
+          </div>
+
+          <div class="gallery" data-gallery>
+            <div class="gallery-stage">
+              <img
+                data-gallery-image
+                src="/assets/qmacs-editor.png"
+                alt="Q-Macs Editor showing encrypted workspace buffers"
+              />
+            </div>
+            <div class="gallery-tabs" role="list" aria-label="Product screenshots">
+              <button class="gallery-tab active" type="button" data-image="/assets/qmacs-editor.png" data-alt="Q-Macs Editor showing encrypted workspace buffers">
+                Editor
+              </button>
+              <button class="gallery-tab" type="button" data-image="/assets/qmacs-crypto.png" data-alt="Q-Macs Editor crypto dashboard">
+                Crypto
+              </button>
+              <button class="gallery-tab" type="button" data-image="/assets/qmacs-lisp.png" data-alt="Q-Macs Editor Lisp workflow surface">
+                Lisp
+              </button>
+              <button class="gallery-tab" type="button" data-image="/assets/qmacs-lock.png" data-alt="Q-Macs Editor lock screen">
+                Lock
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section features" aria-labelledby="features-title">
+        <div class="section-inner">
+          <div class="section-heading compact">
+            <p class="eyebrow">Desktop workflows</p>
+            <h2 id="features-title">A focused editor with room to become a command center.</h2>
+          </div>
+          <div class="feature-grid">
+            <article>
+              <h3>Encrypted vaults</h3>
+              <p>Create a master-password vault, unlock it on demand, and store it in ~/.qmacs or a chosen folder.</p>
+            </article>
+            <article>
+              <h3>Password rotation</h3>
+              <p>Change the master password by writing a new encrypted verifier and re-encrypting vault.qmacs.</p>
+            </article>
+            <article>
+              <h3>MFA controls</h3>
+              <p>Configure TOTP or security-key code verification before protected vault buffers unlock.</p>
+            </article>
+            <article>
+              <h3>Buffer model</h3>
+              <p>Notes, dashboards, and scratch scripts share one programmable buffer model.</p>
+            </article>
+            <article>
+              <h3>Embedded Lisp</h3>
+              <p>Run small local queries for titles, tags, word counts, and status checks.</p>
+            </article>
+            <article>
+              <h3>RQmod syntax</h3>
+              <p>Validate encrypted `.rqmod` audit models and preview expected evidence artefacts.</p>
+            </article>
+            <article>
+              <h3>Theme import</h3>
+              <p>Themes are supported: switch Light, Dark, or Q-Macs palettes and paste custom theme JSON locally.</p>
+            </article>
+            <article>
+              <h3>Mac-native chrome</h3>
+              <p>Sidebar, inspector, commands, settings, and keyboard paths fit desktop habits.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section release" id="release" aria-labelledby="release-title">
+        <div class="section-inner release-layout">
+          <div>
+            <p class="eyebrow">Release track</p>
+            <h2 id="release-title">Preparing for Mac App Store review.</h2>
+            <p>
+              Q-Macs Editor has App Store artwork, screenshots, privacy manifest, sandbox entitlements, and a signed package script ready for Apple Developer credentials.
+            </p>
+          </div>
+          <div class="release-panel">
+            <span class="status-pill">macOS build 0.1.0</span>
+            <ul>
+              <li>Native SwiftUI interface</li>
+              <li>Rust cryptographic core</li>
+              <li>Local encrypted vault</li>
+              <li>RQmod syntax validator</li>
+              <li>Theme and syntax switching</li>
+              <li>Vercel-hosted product page</li>
+            </ul>
+            <a class="button primary wide" href="mailto:hello@qmacs.app?subject=Q-Macs%20Editor%20beta">Request beta access</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Q-Macs Editor</span>
+      <span>
+        <a href="https://qgpl.org/" rel="noreferrer">QGPL v3.0</a>
+        ·
+        <a href="/license.html">License</a>
+        ·
+        <a href="/privacy.html">Privacy</a>
+      </span>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

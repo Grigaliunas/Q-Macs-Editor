@@ -1,0 +1,14 @@
+{
+  "name": "qmacs-editor-landing",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build --outDir web-dist",
+    "preview": "vite preview --host 127.0.0.1 --outDir web-dist"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0"
+  }
+}

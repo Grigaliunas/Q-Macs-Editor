@@ -1,0 +1,8 @@
+.build/
+.swiftpm/
+CoreRust/target/
+dist/
+web-dist/
+node_modules/
+.vercel/
+.DS_Store

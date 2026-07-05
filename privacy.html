@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Q-Macs Editor privacy policy for the landing page and macOS application."
+    />
+    <meta name="theme-color" content="#173b49" />
+    <title>Privacy — Q-Macs Editor</title>
+    <link rel="icon" href="/assets/qmacs-icon.png" />
+    <link rel="apple-touch-icon" href="/assets/qmacs-icon.png" />
+    <script type="module" crossorigin src="/src/main.js"></script>
+  </head>
+  <body>
+    <nav class="topbar page-topbar" aria-label="Main navigation">
+      <a class="brand" href="/" aria-label="Q-Macs Editor home">
+        <img src="/assets/qmacs-icon.png" alt="" />
+        <span>Q-Macs Editor</span>
+      </a>
+      <div class="navlinks">
+        <a href="/#security">Security</a>
+        <a href="/#rqmod">RQmod</a>
+        <a href="/license.html">License</a>
+      </div>
+    </nav>
+
+    <main class="legal-page">
+      <section class="legal-hero">
+        <p class="eyebrow">Privacy</p>
+        <h1>Privacy Policy</h1>
+        <p>Effective date: July 5, 2026</p>
+      </section>
+
+      <section class="legal-body">
+        <h2>Summary</h2>
+        <p>
+          Q-Macs Editor is designed as an offline-first encrypted macOS workspace. The current app build does not require an account, does not include analytics, and does not transmit note contents to a developer-operated server.
+        </p>
+
+        <h2>Landing Page</h2>
+        <p>
+          This website is hosted on Vercel. Vercel may process standard hosting logs such as IP address, request path, user agent, timestamp, and similar operational data needed to deliver and secure the site.
+        </p>
+
+        <h2>macOS App</h2>
+        <p>
+          The app stores user-created buffers locally. Ordinary file buffers remain editable without unlocking the encrypted vault. Vault payloads are encrypted before durable storage using the app's Rust cryptographic core and are saved in the selected local vault folder, defaulting to ~/.qmacs. The current build does not sync data to a Q-Macs server.
+        </p>
+
+        <h2>Master Password</h2>
+        <p>
+          Q-Macs Editor does not store the master password. The vault file stores an encrypted verifier derived through Argon2id and protected with XChaCha20-Poly1305. Changing the master password re-encrypts the local vault with the new password.
+        </p>
+
+        <h2>Multi-Factor Authentication</h2>
+        <p>
+          TOTP MFA secrets are encrypted inside the local vault file before storage. Security-key code mode stores only an encrypted verifier for the key code. MFA data is local and is not transmitted by the current build.
+        </p>
+
+        <h2>RQmod Models</h2>
+        <p>
+          RQmod text buffers are treated like other editor buffers. They remain local unless you export or distribute them yourself.
+        </p>
+
+        <h2>Themes and Syntax</h2>
+        <p>
+          Theme JSON, selected palette, and selected syntax mode are local app preferences. They are not sent to Q-Macs servers by the current build.
+        </p>
+
+        <h2>Contact</h2>
+        <p>
+          For privacy questions, contact the project maintainer through the support channel listed in the App Store or project repository.
+        </p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Q-Macs Editor</span>
+      <span><a href="/">Home</a> · <a href="/license.html">License</a></span>
+    </footer>
+  </body>
+</html>
