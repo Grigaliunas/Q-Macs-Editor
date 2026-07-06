@@ -80,7 +80,7 @@ cat >"$INFO_PLIST" <<PLIST
   <key>CFBundleVersion</key>
   <string>1</string>
   <key>ITSAppUsesNonExemptEncryption</key>
-  <true/>
+  <false/>
   <key>LSApplicationCategoryType</key>
   <string>public.app-category.productivity</string>
   <key>LSMinimumSystemVersion</key>
@@ -101,6 +101,11 @@ cat >"$INFO_PLIST" <<PLIST
 </dict>
 </plist>
 PLIST
+
+# Normalize permissions so every staged file is world-readable. This source tree
+# is mode 0600/0700 under a restrictive umask, which productbuild would otherwise
+# package as root-only-readable, causing App Store upload to fail with error 90255.
+chmod -R a+rX "$APP_BUNDLE"
 
 codesign --force --options runtime --timestamp --sign "$APP_SIGN_IDENTITY" "$APP_FRAMEWORKS/libqmacs_core.dylib"
 codesign --force --options runtime --timestamp --entitlements "$ENTITLEMENTS" --sign "$APP_SIGN_IDENTITY" "$APP_BUNDLE"
