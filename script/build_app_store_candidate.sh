@@ -4,6 +4,8 @@ set -euo pipefail
 APP_SIGN_IDENTITY="${APP_SIGN_IDENTITY:-}"
 INSTALLER_SIGN_IDENTITY="${INSTALLER_SIGN_IDENTITY:-}"
 PROVISIONING_PROFILE_PATH="${PROVISIONING_PROFILE_PATH:-}"
+# Build number must be unique per version. Bump this for each new upload of 0.1.0.
+BUILD_NUMBER="${BUILD_NUMBER:-2}"
 
 if [[ -z "$APP_SIGN_IDENTITY" || -z "$INSTALLER_SIGN_IDENTITY" ]]; then
   cat >&2 <<USAGE
@@ -18,7 +20,7 @@ fi
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP_NAME="QMacsEditor"
-DISPLAY_NAME="Q-Macs Editor"
+DISPLAY_NAME="Qmacs Editor"
 BUNDLE_ID="org.qgpl.qmacs.editor"
 MIN_SYSTEM_VERSION="14.0"
 DIST_DIR="$ROOT_DIR/dist"
@@ -78,7 +80,7 @@ cat >"$INFO_PLIST" <<PLIST
   <key>CFBundleShortVersionString</key>
   <string>0.1.0</string>
   <key>CFBundleVersion</key>
-  <string>1</string>
+  <string>$BUILD_NUMBER</string>
   <key>ITSAppUsesNonExemptEncryption</key>
   <false/>
   <key>LSApplicationCategoryType</key>
@@ -91,7 +93,7 @@ cat >"$INFO_PLIST" <<PLIST
     <false/>
   </dict>
   <key>NSHumanReadableCopyright</key>
-  <string>Copyright 2026 Q-Macs Editor contributors.</string>
+  <string>Copyright 2026 Qmacs Editor contributors.</string>
   <key>NSPrincipalClass</key>
   <string>NSApplication</string>
   <key>NSSupportsAutomaticTermination</key>

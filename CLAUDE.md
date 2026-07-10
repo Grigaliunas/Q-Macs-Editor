@@ -4,14 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Q-Macs Editor is a native macOS SwiftUI editor (offline-first, encrypted workspace inspired by GNU Emacs) backed by a Rust cryptographic core. The repo also contains an unrelated Vite-built static landing site deployed to Vercel.
+Qmacs Editor is a native macOS SwiftUI editor (offline-first, encrypted workspace inspired by GNU Emacs) backed by a Rust cryptographic core. The repo also contains an unrelated Vite-built static landing site deployed to Vercel.
 
 ## Commands
 
 ### macOS app (primary)
 
 ```bash
-./script/build_and_run.sh              # build Rust core + Swift app, stage dist/Q-Macs Editor.app, launch it
+./script/build_and_run.sh              # build Rust core + Swift app, stage dist/Qmacs Editor.app, launch it
 ./script/build_and_run.sh --verify     # same, then assert the process is running (CI-style check)
 ./script/build_and_run.sh --debug      # launch under lldb
 ./script/build_and_run.sh --logs       # launch + stream process logs

@@ -5,30 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Q-Macs Editor is a native macOS workspace for encrypted notes, programmable buffers, and offline-first knowledge work."
+      content="Qmacs Editor is a native macOS workspace for encrypted notes, programmable buffers, and offline-first knowledge work."
     />
     <meta name="theme-color" content="#173b49" />
-    <meta property="og:title" content="Q-Macs Editor" />
+    <meta property="og:title" content="Qmacs Editor" />
     <meta
       property="og:description"
       content="Post-quantum-minded encrypted notes and programmable workflows for macOS."
     />
     <meta property="og:image" content="/assets/qmacs-editor.png" />
-    <title>Q-Macs Editor</title>
+    <title>Qmacs Editor</title>
     <link rel="icon" href="/assets/qmacs-icon.png" />
     <link rel="apple-touch-icon" href="/assets/qmacs-icon.png" />
   </head>
   <body>
     <nav class="topbar" aria-label="Main navigation">
-      <a class="brand" href="#top" aria-label="Q-Macs Editor home">
+      <a class="brand" href="#top" aria-label="Qmacs Editor home">
         <img src="/assets/qmacs-icon.png" alt="" />
-        <span>Q-Macs Editor</span>
+        <span>Qmacs Editor</span>
       </a>
       <div class="navlinks">
         <a href="#security">Security</a>
         <a href="#rqmod">RQmod</a>
         <a href="#themes">Themes</a>
         <a href="#workspace">Workspace</a>
+        <a href="/support.html">Support</a>
         <a href="/privacy.html">Privacy</a>
         <a href="#release">Release</a>
       </div>
@@ -41,7 +42,7 @@
         <div class="hero-content">
           <img class="hero-icon" src="/assets/qmacs-icon.png" alt="" />
           <p class="eyebrow">Native macOS encrypted editor</p>
-          <h1 id="hero-title">Q-Macs Editor</h1>
+          <h1 id="hero-title">Qmacs Editor</h1>
           <p class="hero-copy">
             A post-quantum-minded workspace for encrypted notes, programmable buffers, and offline-first knowledge work.
           </p>
@@ -60,7 +61,7 @@
           </div>
           <div class="intro-copy">
             <p>
-              Q-Macs keeps ordinary editable files separate from a password-gated encrypted vault. Create a vault with a master password, store it in the default <code>~/.qmacs</code> folder or any folder you choose, then unlock it only when protected buffers are needed.
+              Qmacs keeps ordinary editable files separate from a password-gated encrypted vault. Create a vault with a master password, store it in the default <code>~/.qmacs</code> folder or any folder you choose, then unlock it only when protected buffers are needed.
             </p>
             <p>
               The current core uses Argon2id key derivation and XChaCha20-Poly1305 authenticated encryption. Master passwords are not stored: vault.qmacs stores only an encrypted verifier, and password changes re-encrypt the vault under the new password.
@@ -114,7 +115,7 @@
             <p class="eyebrow">RQmod syntax</p>
             <h2 id="rqmod-title">Post-quantum risk models as editable text.</h2>
             <p>
-              Q-Macs Editor now includes an RQmod buffer mode for `.rqmod` audit models. Write target declarations, Transit / Use / Rest layers, QARS-NI scoring windows, optional quantum backend settings, and evidence outputs in one encrypted workspace.
+              Qmacs Editor now includes an RQmod buffer mode for `.rqmod` audit models. Write target declarations, Transit / Use / Rest layers, QARS-NI scoring windows, optional quantum backend settings, and evidence outputs in one encrypted workspace.
             </p>
             <div class="rqmod-pills" aria-label="RQmod capabilities">
               <span>.rqmod buffers</span>
@@ -151,19 +152,19 @@
             <p class="eyebrow">Editor appearance</p>
             <h2 id="themes-title">Theme support for encrypted editing.</h2>
             <p>
-              Q-Macs Editor supports themes across the editor, inspector, and syntax preview. It includes Light, Dark, and Q-Macs palettes, plus a local JSON theme importer for custom editor colors. Syntax mode can stay automatic or be pinned to Plain Text, Markdown, Lisp, or RQmod.
+              Qmacs Editor supports themes across the editor, inspector, and syntax preview. It includes Light, Dark, and Qmacs palettes, plus a local JSON theme importer for custom editor colors. Syntax mode can stay automatic or be pinned to Plain Text, Markdown, Lisp, or RQmod.
             </p>
             <div class="theme-pills" aria-label="Theme and syntax options">
               <span>Light</span>
               <span>Dark</span>
-              <span>Q-Macs</span>
+              <span>Qmacs</span>
               <span>Custom JSON</span>
               <span>Syntax picker</span>
             </div>
           </div>
-          <div class="theme-console" aria-label="Q-Macs theme preview">
+          <div class="theme-console" aria-label="Qmacs theme preview">
             <div class="theme-console-bar">
-              <span>Q-Macs</span>
+              <span>Qmacs</span>
               <div class="theme-swatches" aria-hidden="true">
                 <i style="--swatch:#1c1c1c"></i>
                 <i style="--swatch:#282828"></i>
@@ -195,20 +196,20 @@
               <img
                 data-gallery-image
                 src="/assets/qmacs-editor.png"
-                alt="Q-Macs Editor showing encrypted workspace buffers"
+                alt="Qmacs Editor showing encrypted workspace buffers"
               />
             </div>
             <div class="gallery-tabs" role="list" aria-label="Product screenshots">
-              <button class="gallery-tab active" type="button" data-image="/assets/qmacs-editor.png" data-alt="Q-Macs Editor showing encrypted workspace buffers">
+              <button class="gallery-tab active" type="button" data-image="/assets/qmacs-editor.png" data-alt="Qmacs Editor showing encrypted workspace buffers">
                 Editor
               </button>
-              <button class="gallery-tab" type="button" data-image="/assets/qmacs-crypto.png" data-alt="Q-Macs Editor crypto dashboard">
+              <button class="gallery-tab" type="button" data-image="/assets/qmacs-crypto.png" data-alt="Qmacs Editor crypto dashboard">
                 Crypto
               </button>
-              <button class="gallery-tab" type="button" data-image="/assets/qmacs-lisp.png" data-alt="Q-Macs Editor Lisp workflow surface">
+              <button class="gallery-tab" type="button" data-image="/assets/qmacs-lisp.png" data-alt="Qmacs Editor Lisp workflow surface">
                 Lisp
               </button>
-              <button class="gallery-tab" type="button" data-image="/assets/qmacs-lock.png" data-alt="Q-Macs Editor lock screen">
+              <button class="gallery-tab" type="button" data-image="/assets/qmacs-lock.png" data-alt="Qmacs Editor lock screen">
                 Lock
               </button>
             </div>
@@ -249,7 +250,7 @@
             </article>
             <article>
               <h3>Theme import</h3>
-              <p>Themes are supported: switch Light, Dark, or Q-Macs palettes and paste custom theme JSON locally.</p>
+              <p>Themes are supported: switch Light, Dark, or Qmacs palettes and paste custom theme JSON locally.</p>
             </article>
             <article>
               <h3>Mac-native chrome</h3>
@@ -265,7 +266,7 @@
             <p class="eyebrow">Release track</p>
             <h2 id="release-title">Preparing for Mac App Store review.</h2>
             <p>
-              Q-Macs Editor has App Store artwork, screenshots, privacy manifest, sandbox entitlements, and a signed package script ready for Apple Developer credentials.
+              Qmacs Editor has App Store artwork, screenshots, privacy manifest, sandbox entitlements, and a signed package script ready for Apple Developer credentials.
             </p>
           </div>
           <div class="release-panel">
@@ -278,20 +279,22 @@
               <li>Theme and syntax switching</li>
               <li>Vercel-hosted product page</li>
             </ul>
-            <a class="button primary wide" href="mailto:hello@qmacs.app?subject=Q-Macs%20Editor%20beta">Request beta access</a>
+            <a class="button primary wide" href="mailto:hello@qmacs.app?subject=Qmacs%20Editor%20beta">Request beta access</a>
           </div>
         </div>
       </section>
     </main>
 
     <footer class="footer">
-      <span>Q-Macs Editor</span>
+      <span>Qmacs Editor</span>
       <span>
         <a href="https://qgpl.org/" rel="noreferrer">QGPL v3.0</a>
         ·
         <a href="/license.html">License</a>
         ·
         <a href="/privacy.html">Privacy</a>
+        ·
+        <a href="/support.html">Support</a>
       </span>
     </footer>
 

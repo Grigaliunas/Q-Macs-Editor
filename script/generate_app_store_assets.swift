@@ -220,7 +220,7 @@ func drawWindowChrome(_ frame: NSRect) {
         dotColor.setFill()
         NSBezierPath(ovalIn: NSRect(x: frame.minX + 34 + CGFloat(index) * 34, y: frame.maxY - 54, width: 18, height: 18)).fill()
     }
-    drawText("Q-Macs Editor", in: NSRect(x: frame.midX - 180, y: frame.maxY - 61, width: 360, height: 30), size: 22, weight: .medium, color: color("394354"), alignment: .center)
+    drawText("Qmacs Editor", in: NSRect(x: frame.midX - 180, y: frame.maxY - 61, width: 360, height: 30), size: 22, weight: .medium, color: color("394354"), alignment: .center)
 }
 
 func drawSidebar(_ rect: NSRect, selected: String = "Mobilization Readiness") {
@@ -349,7 +349,7 @@ func drawSettingsScreenshot() throws {
         drawText("Security", in: NSRect(x: frame.midX - 212, y: frame.midY + 258, width: 108, height: 24), size: 20, weight: .medium, color: color("667085"), alignment: .center)
 
         let rows = [
-            ("Theme", "Q-Macs"),
+            ("Theme", "Qmacs"),
             ("Syntax", "Auto -> RQmod"),
             ("Vault folder", "~/.qmacs"),
             ("Vault file", "vault.qmacs"),

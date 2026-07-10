@@ -105,7 +105,7 @@ struct SettingsView: View {
                     }
                     .disabled(store.isLocked || store.newMasterPassword.isEmpty)
 
-                    Text("Q-Macs never stores the master password. It stores an encrypted Argon2id verifier and re-encrypts vault.qmacs when the password changes.")
+                    Text("Qmacs never stores the master password. It stores an encrypted Argon2id verifier and re-encrypts vault.qmacs when the password changes.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -345,7 +345,14 @@ struct SettingsView: View {
             }
         }
         .padding(20)
-        .frame(width: 660, height: 640)
+        .frame(
+            minWidth: 640,
+            idealWidth: 700,
+            maxWidth: 900,
+            minHeight: 520,
+            idealHeight: 680,
+            maxHeight: .infinity
+        )
         .preferredColorScheme(store.selectedTheme.preferredColorScheme)
     }
 

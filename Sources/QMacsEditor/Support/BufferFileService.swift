@@ -153,16 +153,16 @@ enum BufferFileService {
     }
 
     private static let saveFormats: [SaveFormat] = [
-        SaveFormat(title: "Q-Macs Note", fileExtension: "qnote", kind: .note),
+        SaveFormat(title: "Qmacs Note", fileExtension: "qnote", kind: .note),
         SaveFormat(title: "Markdown", fileExtension: "md", kind: .note),
         SaveFormat(title: "Plain Text", fileExtension: "txt", kind: .note),
-        SaveFormat(title: "Q-Macs Dashboard", fileExtension: "qdashboard", kind: .dashboard),
-        SaveFormat(title: "Q-Macs Lisp", fileExtension: "qlisp", kind: .lisp),
+        SaveFormat(title: "Qmacs Dashboard", fileExtension: "qdashboard", kind: .dashboard),
+        SaveFormat(title: "Qmacs Lisp", fileExtension: "qlisp", kind: .lisp),
         SaveFormat(title: "Common Lisp", fileExtension: "lisp", kind: .lisp),
         SaveFormat(title: "Emacs Lisp", fileExtension: "el", kind: .lisp),
         SaveFormat(title: "Scheme", fileExtension: "scm", kind: .lisp),
         SaveFormat(title: "RQmod", fileExtension: "rqmod", kind: .rqmod),
-        SaveFormat(title: "Q-Macs Terminal", fileExtension: "qterminal", kind: .terminal),
+        SaveFormat(title: "Qmacs Terminal", fileExtension: "qterminal", kind: .terminal),
         SaveFormat(title: "Shell Script", fileExtension: "sh", kind: .terminal),
         SaveFormat(title: "Log", fileExtension: "log", kind: .terminal),
         SaveFormat(title: "JSON", fileExtension: "json", kind: .note),

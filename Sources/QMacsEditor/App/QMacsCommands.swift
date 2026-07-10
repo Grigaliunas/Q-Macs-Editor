@@ -2,8 +2,16 @@ import SwiftUI
 
 struct QMacsCommands: Commands {
     let store: WorkspaceStore
+    @Environment(\.openWindow) private var openWindow
 
     var body: some Commands {
+        CommandGroup(after: .windowList) {
+            Button("Qmacs Editor Window") {
+                openWindow(id: "main")
+            }
+            .keyboardShortcut("0", modifiers: [.command])
+        }
+
         CommandGroup(replacing: .newItem) {
             Menu("New File") {
                 Button("Note") {
@@ -68,7 +76,7 @@ struct QMacsCommands: Commands {
             .disabled(!store.selectedBufferHasSourceFile)
         }
 
-        CommandMenu("Q-Macs") {
+        CommandMenu("Qmacs") {
             Button("New Vault Note") {
                 store.createVaultBuffer(kind: .note)
             }
@@ -137,7 +145,7 @@ struct QMacsCommands: Commands {
                 store.selectTheme(EditorTheme.dark.id)
             }
 
-            Button("Theme: Q-Macs") {
+            Button("Theme: Qmacs") {
                 store.selectTheme(EditorTheme.qMacs.id)
             }
 

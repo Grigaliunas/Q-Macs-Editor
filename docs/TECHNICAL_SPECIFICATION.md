@@ -1,8 +1,8 @@
-# Q-Macs Editor Technical Specification
+# Qmacs Editor Technical Specification
 
 ## Summary
 
-Q-Macs Editor is a privacy-centric, end-to-end encrypted extensible computing environment for macOS. It combines a native SwiftUI interface, a Rust cryptographic and persistence core, and an embedded Lisp layer for programmable buffer workflows.
+Qmacs Editor is a privacy-centric, end-to-end encrypted extensible computing environment for macOS. It combines a native SwiftUI interface, a Rust cryptographic and persistence core, and an embedded Lisp layer for programmable buffer workflows.
 
 ## Architecture
 
@@ -32,7 +32,7 @@ The current Lisp evaluator supports:
 
 ## RQmod Syntax Support
 
-Q-Macs Editor includes a dedicated `.rqmod` buffer type for post-quantum
+Qmacs Editor includes a dedicated `.rqmod` buffer type for post-quantum
 cryptographic risk models. The Rust core validates the current MVP surface:
 
 - `audit "name" { ... }`

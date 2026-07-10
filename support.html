@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Support and help for Qmacs Editor, the native macOS encrypted workspace. Contact, FAQ, and troubleshooting."
+    />
+    <meta name="theme-color" content="#173b49" />
+    <title>Support — Qmacs Editor</title>
+    <link rel="icon" href="/assets/qmacs-icon.png" />
+    <link rel="apple-touch-icon" href="/assets/qmacs-icon.png" />
+    <script type="module" crossorigin src="/src/main.js"></script>
+  </head>
+  <body>
+    <nav class="topbar page-topbar" aria-label="Main navigation">
+      <a class="brand" href="/" aria-label="Qmacs Editor home">
+        <img src="/assets/qmacs-icon.png" alt="" />
+        <span>Qmacs Editor</span>
+      </a>
+      <div class="navlinks">
+        <a href="/#security">Security</a>
+        <a href="/#workspace">Workspace</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/license.html">License</a>
+      </div>
+    </nav>
+
+    <main class="legal-page">
+      <section class="legal-hero">
+        <p class="eyebrow">Support</p>
+        <h1>Qmacs Editor Support</h1>
+        <p>Questions, bug reports, and help for the macOS app.</p>
+      </section>
+
+      <section class="legal-body">
+        <h2>Contact Us</h2>
+        <p>
+          The fastest way to reach the Qmacs Editor team is by email. We read every message and typically respond within 2&ndash;3 business days.
+        </p>
+        <p>
+          Email:
+          <a href="mailto:hello@qmacs.app?subject=Qmacs%20Editor%20Support">hello@qmacs.app</a>
+        </p>
+        <p>
+          When reporting a problem, please include your macOS version, the Qmacs Editor version (shown in the app&rsquo;s <strong>Settings</strong> window), and a short description of what you expected and what happened. Do not include your master password or vault contents in a support request &mdash; we can never see or recover them.
+        </p>
+
+        <h2>Frequently Asked Questions</h2>
+
+        <h3>I forgot my master password. Can you recover my vault?</h3>
+        <p>
+          No. Qmacs Editor never stores your master password and has no recovery backdoor. The vault stores only an encrypted Argon2id verifier and its contents are protected with XChaCha20-Poly1305. If the master password is lost, the encrypted vault cannot be decrypted by anyone, including us. Ordinary (non-vault) file buffers are not affected and remain editable.
+        </p>
+
+        <h3>Where is my data stored?</h3>
+        <p>
+          Everything is stored locally on your Mac. The encrypted vault defaults to the <code>~/.qmacs</code> folder, and you can choose a different folder in Settings or the Lock screen. Qmacs Editor is offline-first: the current build does not require an account and does not sync your notes to any server.
+        </p>
+
+        <h3>How do I reopen the main window after closing it?</h3>
+        <p>
+          Choose <strong>Window &rsaquo; Qmacs Editor Window</strong> from the menu bar, or press <strong>&#8984;0</strong>. Clicking the app&rsquo;s Dock icon also brings the window back.
+        </p>
+
+        <h3>How do I set up multi-factor authentication (MFA)?</h3>
+        <p>
+          When creating a vault, choose an MFA method &mdash; None, TOTP, or Security Key code. For TOTP, add the displayed secret to an authenticator app and enter the current code before the vault is created. MFA data is encrypted inside the local vault file.
+        </p>
+
+        <h3>How do I change my master password?</h3>
+        <p>
+          Unlock the vault, then in Settings enter a new strong password and confirmation and choose <strong>Change Password</strong>. This re-encrypts the vault under the new password; the old password no longer works afterward.
+        </p>
+
+        <h3>What are the system requirements?</h3>
+        <p>
+          Qmacs Editor is a native macOS application. Install it from the Mac App Store, which will confirm compatibility with your version of macOS before downloading.
+        </p>
+
+        <h2>Troubleshooting</h2>
+        <p>
+          If the app behaves unexpectedly, first quit and relaunch it. If a vault will not unlock, confirm you are pointing at the correct vault folder (shown on the Lock screen) and that any required MFA code is current. If a problem persists, email us the details above and we will help.
+        </p>
+
+        <h2>Privacy and Licensing</h2>
+        <p>
+          See the <a href="/privacy.html">Privacy Policy</a> for how data is handled and the
+          <a href="/license.html">License</a> for distribution terms. Qmacs Editor is distributed under the Quantum General Public License (QGPL) v3.0.
+        </p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Qmacs Editor</span>
+      <span><a href="/">Home</a> · <a href="/privacy.html">Privacy</a> · <a href="/license.html">License</a></span>
+    </footer>
+  </body>
+</html>

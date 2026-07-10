@@ -1,6 +1,6 @@
-# Q-Macs Editor
+# Qmacs Editor
 
-Q-Macs Editor is a native macOS SwiftUI editor shell backed by a Rust cryptographic core. It is built as an offline-first, encrypted, extensible workspace inspired by GNU Emacs.
+Qmacs Editor is a native macOS SwiftUI editor shell backed by a Rust cryptographic core. It is built as an offline-first, encrypted, extensible workspace inspired by GNU Emacs.
 
 ## Current Build
 
@@ -16,8 +16,8 @@ Q-Macs Editor is a native macOS SwiftUI editor shell backed by a Rust cryptograp
 - Embedded Rust Lisp evaluator for simple buffer queries.
 - RQmod `.rqmod` syntax buffer template and validator for audit/risk models.
 - Editor syntax switching for Auto, Plain Text, Markdown, Lisp, and RQmod profiles.
-- Light, Dark, Q-Macs, and locally imported custom JSON editor themes.
-- Project-local app bundle staging in `dist/Q-Macs Editor.app`.
+- Light, Dark, Qmacs, and locally imported custom JSON editor themes.
+- Project-local app bundle staging in `dist/Qmacs Editor.app`.
 - Codex Run action wired to `./script/build_and_run.sh`.
 
 ## Build And Run
@@ -49,4 +49,4 @@ This repository has the PQC architecture surfaces modeled, but the ML-KEM, ML-DS
 
 ## License
 
-Q-Macs Editor is distributed under the Quantum General Public License (QGPL) v3.0. The canonical license text is published at https://qgpl.org/.
+Qmacs Editor is distributed under the Quantum General Public License (QGPL) v3.0. The canonical license text is published at https://qgpl.org/.

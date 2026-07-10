@@ -13,7 +13,7 @@ struct DetailView: View {
                 EmptySelectionView(store: store)
             }
         }
-        .navigationTitle(store.selectedBuffer?.title ?? "Q-Macs Editor")
+        .navigationTitle(store.selectedBuffer?.title ?? "Qmacs Editor")
     }
 }
 
@@ -90,8 +90,8 @@ private struct EditorHeader: View {
                     }
                 }
                 .labelsHidden()
-                .pickerStyle(.segmented)
-                .frame(maxWidth: 420)
+                .pickerStyle(.menu)
+                .frame(width: 170)
 
                 SyntaxSampleLine(profile: store.activeSyntaxProfile, theme: store.selectedTheme)
             }
