@@ -1,13 +1,13 @@
 # App Store Connect Submission Pack
 
-This file captures the current App Store Connect inputs for Q-Macs Editor.
+This file captures the current App Store Connect inputs for Qmacs Editor.
 
 ## Apple Requirements Checked
 
 - Mac screenshots: App Store Connect requires one to ten `.jpeg`, `.jpg`, or `.png` screenshots. Mac screenshots must use a 16:10 size such as 1280 x 800, 1440 x 900, 2560 x 1600, or 2880 x 1800 pixels.
 - App icon: Apple expects the app icon to be added through Icon Composer or app icon assets in the app build before uploading the build.
 - Privacy manifest: App Store submissions must include privacy manifest information for required reason APIs. This app declares app-local UserDefaults usage with reason `CA92.1`.
-- Mac App Store sandbox: Mac App Store distribution requires App Sandbox. Q-Macs uses user-selected read/write file access so native Open, Save, Save As, and Rename/Move panels can read and write only locations the user explicitly chooses.
+- Mac App Store sandbox: Mac App Store distribution requires App Sandbox. Qmacs uses user-selected read/write file access so native Open, Save, Save As, and Rename/Move panels can read and write only locations the user explicitly chooses.
 - Export compliance: This app implements encryption, so App Store Connect export compliance questions must be answered before TestFlight or App Review submission.
 
 ## Generated Assets
@@ -31,7 +31,7 @@ Outputs:
 
 ## App Information
 
-- Name: Q-Macs Editor
+- Name: Qmacs Editor
 - Subtitle: Encrypted programmable notes
 - Bundle ID: `org.qgpl.qmacs.editor`
 - SKU: `qmacs-editor-macos`
@@ -40,7 +40,7 @@ Outputs:
 - Secondary category: Developer Tools
 - Version: 0.1.0
 - Build: 1
-- Copyright: Copyright 2026 Q-Macs Editor contributors.
+- Copyright: Copyright 2026 Qmacs Editor contributors.
 - License: QGPL v3.0
 
 ## Product Page Copy
@@ -51,11 +51,11 @@ Post-quantum-minded encrypted notes, Lisp automation, and offline-first knowledg
 
 Description:
 
-Q-Macs Editor is a native macOS workspace for encrypted notes, structured knowledge, and programmable workflows.
+Qmacs Editor is a native macOS workspace for encrypted notes, structured knowledge, and programmable workflows.
 
 The app combines a distraction-free SwiftUI editor with a Rust cryptographic core and an embedded Lisp evaluator. Create encrypted buffers, keep an offline-first local vault, query your workspace with small scripts, and prepare resilient notes without depending on external services.
 
-Current cryptographic storage uses Argon2id key derivation and XChaCha20-Poly1305 authenticated encryption. Q-Macs Editor is designed around post-quantum security boundaries, with ML-KEM and ML-DSA integration planned for device sync and signed packages.
+Current cryptographic storage uses Argon2id key derivation and XChaCha20-Poly1305 authenticated encryption. Qmacs Editor is designed around post-quantum security boundaries, with ML-KEM and ML-DSA integration planned for device sync and signed packages.
 
 Key features:
 
@@ -67,7 +67,7 @@ Key features:
 - MFA with TOTP or security-key code verification
 - Embedded Lisp queries for buffer titles, tags, and word counts
 - RQmod syntax buffers for post-quantum risk/audit models
-- Light, Dark, Q-Macs, and custom JSON editor themes
+- Light, Dark, Qmacs, and custom JSON editor themes
 - Clear cryptographic status surfaces
 - No account required and no network sync in the current build
 
@@ -105,7 +105,7 @@ Required reason APIs:
 
 ## Export Compliance Notes
 
-Q-Macs Editor contains and implements encryption:
+Qmacs Editor contains and implements encryption:
 
 - Argon2id key derivation
 - XChaCha20-Poly1305 authenticated encryption
@@ -120,7 +120,7 @@ Do not mark the app as if it contains no encryption. Answer the App Store Connec
 
 Suggested review note:
 
-Q-Macs Editor is an offline-first encrypted editor. No account, server, or network connection is required for review. Seed file buffers are editable immediately. To test encrypted vault behavior, select the locked Vault row, enter a strong master password, choose MFA method None/TOTP/Security Key, and click Create Vault. For TOTP, enter the shown secret in an authenticator app and enter the current code before creating the vault. The default vault folder is `~/.qmacs`, and the folder can be changed in Settings or the Vault inspector. To test password change, unlock the vault, enter a new strong password and confirmation, then click Change Password. Themes and syntax mode can be changed in Settings > Appearance.
+Qmacs Editor is an offline-first encrypted editor. No account, server, or network connection is required for review. Seed file buffers are editable immediately. To test encrypted vault behavior, select the locked Vault row, enter a strong master password, choose MFA method None/TOTP/Security Key, and click Create Vault. For TOTP, enter the shown secret in an authenticator app and enter the current code before creating the vault. The default vault folder is `~/.qmacs`, and the folder can be changed in Settings or the Vault inspector. To test password change, unlock the vault, enter a new strong password and confirmation, then click Change Password. Themes and syntax mode can be changed in Settings > Appearance.
 
 ## Build Upload
 

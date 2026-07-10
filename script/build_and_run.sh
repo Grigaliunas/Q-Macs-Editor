@@ -3,7 +3,7 @@ set -euo pipefail
 
 MODE="${1:-run}"
 APP_NAME="QMacsEditor"
-DISPLAY_NAME="Q-Macs Editor"
+DISPLAY_NAME="Qmacs Editor"
 BUNDLE_ID="org.qgpl.qmacs.editor"
 MIN_SYSTEM_VERSION="14.0"
 
@@ -70,7 +70,7 @@ cat >"$INFO_PLIST" <<PLIST
     <false/>
   </dict>
   <key>NSHumanReadableCopyright</key>
-  <string>Copyright 2026 Q-Macs Editor contributors.</string>
+  <string>Copyright 2026 Qmacs Editor contributors.</string>
   <key>NSPrincipalClass</key>
   <string>NSApplication</string>
   <key>NSSupportsAutomaticTermination</key>

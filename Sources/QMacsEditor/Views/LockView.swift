@@ -19,6 +19,7 @@ struct LockView: View {
             }
             .font(.caption)
             .foregroundStyle(.secondary)
+            .truncationMode(.middle)
             .frame(width: 420, alignment: .leading)
 
             SecureField("Master Password", text: $store.masterPassword)
@@ -78,7 +79,7 @@ struct LockView: View {
                 .lineLimit(2)
                 .frame(width: 420)
 
-            Text("Master password is not stored. Q-Macs keeps only an encrypted Argon2id verifier inside vault.qmacs.")
+            Text("Master password is not stored. Qmacs keeps only an encrypted Argon2id verifier inside vault.qmacs.")
                 .font(.caption)
                 .foregroundStyle(.tertiary)
                 .multilineTextAlignment(.center)

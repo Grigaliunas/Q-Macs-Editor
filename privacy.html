@@ -5,23 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Q-Macs Editor privacy policy for the landing page and macOS application."
+      content="Qmacs Editor privacy policy for the landing page and macOS application."
     />
     <meta name="theme-color" content="#173b49" />
-    <title>Privacy — Q-Macs Editor</title>
+    <title>Privacy — Qmacs Editor</title>
     <link rel="icon" href="/assets/qmacs-icon.png" />
     <link rel="apple-touch-icon" href="/assets/qmacs-icon.png" />
     <script type="module" crossorigin src="/src/main.js"></script>
   </head>
   <body>
     <nav class="topbar page-topbar" aria-label="Main navigation">
-      <a class="brand" href="/" aria-label="Q-Macs Editor home">
+      <a class="brand" href="/" aria-label="Qmacs Editor home">
         <img src="/assets/qmacs-icon.png" alt="" />
-        <span>Q-Macs Editor</span>
+        <span>Qmacs Editor</span>
       </a>
       <div class="navlinks">
         <a href="/#security">Security</a>
         <a href="/#rqmod">RQmod</a>
+        <a href="/support.html">Support</a>
         <a href="/license.html">License</a>
       </div>
     </nav>
@@ -36,7 +37,7 @@
       <section class="legal-body">
         <h2>Summary</h2>
         <p>
-          Q-Macs Editor is designed as an offline-first encrypted macOS workspace. The current app build does not require an account, does not include analytics, and does not transmit note contents to a developer-operated server.
+          Qmacs Editor is designed as an offline-first encrypted macOS workspace. The current app build does not require an account, does not include analytics, and does not transmit note contents to a developer-operated server.
         </p>
 
         <h2>Landing Page</h2>
@@ -46,12 +47,12 @@
 
         <h2>macOS App</h2>
         <p>
-          The app stores user-created buffers locally. Ordinary file buffers remain editable without unlocking the encrypted vault. Vault payloads are encrypted before durable storage using the app's Rust cryptographic core and are saved in the selected local vault folder, defaulting to ~/.qmacs. The current build does not sync data to a Q-Macs server.
+          The app stores user-created buffers locally. Ordinary file buffers remain editable without unlocking the encrypted vault. Vault payloads are encrypted before durable storage using the app's Rust cryptographic core and are saved in the selected local vault folder, defaulting to ~/.qmacs. The current build does not sync data to a Qmacs server.
         </p>
 
         <h2>Master Password</h2>
         <p>
-          Q-Macs Editor does not store the master password. The vault file stores an encrypted verifier derived through Argon2id and protected with XChaCha20-Poly1305. Changing the master password re-encrypts the local vault with the new password.
+          Qmacs Editor does not store the master password. The vault file stores an encrypted verifier derived through Argon2id and protected with XChaCha20-Poly1305. Changing the master password re-encrypts the local vault with the new password.
         </p>
 
         <h2>Multi-Factor Authentication</h2>
@@ -66,7 +67,7 @@
 
         <h2>Themes and Syntax</h2>
         <p>
-          Theme JSON, selected palette, and selected syntax mode are local app preferences. They are not sent to Q-Macs servers by the current build.
+          Theme JSON, selected palette, and selected syntax mode are local app preferences. They are not sent to Qmacs servers by the current build.
         </p>
 
         <h2>Contact</h2>
@@ -77,8 +78,8 @@
     </main>
 
     <footer class="footer">
-      <span>Q-Macs Editor</span>
-      <span><a href="/">Home</a> · <a href="/license.html">License</a></span>
+      <span>Qmacs Editor</span>
+      <span><a href="/">Home</a> · <a href="/support.html">Support</a> · <a href="/license.html">License</a></span>
     </footer>
   </body>
 </html>

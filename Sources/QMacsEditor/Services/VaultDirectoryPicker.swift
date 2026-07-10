@@ -5,9 +5,9 @@ enum VaultDirectoryPicker {
     @MainActor
     static func chooseDirectory(startingAt directory: URL) -> URL? {
         let panel = NSOpenPanel()
-        panel.title = "Choose Q-Macs Vault Folder"
+        panel.title = "Choose Qmacs Vault Folder"
         panel.prompt = "Use Folder"
-        panel.message = "Q-Macs will store the encrypted vault.qmacs file in this folder."
+        panel.message = "Qmacs will store the encrypted vault.qmacs file in this folder."
         panel.directoryURL = directory
         panel.canChooseFiles = false
         panel.canChooseDirectories = true

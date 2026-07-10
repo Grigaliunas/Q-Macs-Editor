@@ -6,6 +6,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
     }
+
+    // Reopen the main window when the user clicks the Dock icon and no window is visible.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag {
+            for window in sender.windows where window.canBecomeMain {
+                window.makeKeyAndOrderFront(self)
+                break
+            }
+        }
+        return true
+    }
 }
 
 @main
@@ -14,7 +25,7 @@ struct QMacsEditorApp: App {
     @State private var store = WorkspaceStore()
 
     var body: some Scene {
-        WindowGroup("Q-Macs Editor", id: "main") {
+        Window("Qmacs Editor", id: "main") {
             ContentView(store: store)
                 .frame(minWidth: 1120, minHeight: 720)
                 .preferredColorScheme(store.selectedTheme.preferredColorScheme)
