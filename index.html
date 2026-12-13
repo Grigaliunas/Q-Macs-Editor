@@ -3,298 +3,226 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="Q-Macs Editor is a native macOS workspace for encrypted notes, programmable buffers, and offline-first knowledge work."
-    />
-    <meta name="theme-color" content="#173b49" />
-    <meta property="og:title" content="Q-Macs Editor" />
-    <meta
-      property="og:description"
-      content="Post-quantum-minded encrypted notes and programmable workflows for macOS."
-    />
-    <meta property="og:image" content="/assets/qmacs-editor.png" />
-    <title>Q-Macs Editor</title>
-    <link rel="icon" href="/assets/qmacs-icon.png" />
+    <title>Qmacs Editor — Markdown and encrypted notes for Mac, iPhone and iPad</title>
+    <meta name="description" content="Write Markdown on Mac and keep private notes in an encrypted vault on Mac, iPhone and iPad. Explore Qmacs Editor 0.4.0, screenshots and vault setup." />
+    <meta name="author" content="dr. Šarūnas Grigaliūnas" />
+    <meta name="theme-color" content="#030f1f" />
+    <link rel="canonical" href="https://qmacs.app/" />
+    <link rel="author" href="https://grigaliunas.uk" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://qmacs.app/" />
+    <meta property="og:title" content="Qmacs Editor for Mac, iPhone and iPad" />
+    <meta property="og:description" content="Write Markdown on Mac. Open your encrypted notes across devices with Qmacs Editor 0.4.0." />
+    <meta property="og:image" content="https://qmacs.app/assets/0.4.0/preview.jpg" />
+    <meta property="og:image:alt" content="Qmacs Editor with a Markdown preview on Mac and the vault on iPhone" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/assets/qmacs-icon.webp" />
     <link rel="apple-touch-icon" href="/assets/qmacs-icon.png" />
+    <link rel="preload" href="/fonts/inter-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/alpine-night.webp" as="image" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/main.js"></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Qmacs Editor",
+        "url": "https://qmacs.app/",
+        "applicationCategory": "ProductivityApplication",
+        "operatingSystem": ["macOS 14+", "iOS 17+", "iPadOS 17+"],
+        "softwareVersion": "0.4.0",
+        "downloadUrl": "https://apps.apple.com/app/qmacs-editor/id6787904918",
+        "author": { "@type": "Person", "name": "Šarūnas Grigaliūnas", "honorificPrefix": "dr.", "url": "https://grigaliunas.uk" }
+      }
+    </script>
   </head>
-  <body>
-    <nav class="topbar" aria-label="Main navigation">
-      <a class="brand" href="#top" aria-label="Q-Macs Editor home">
-        <img src="/assets/qmacs-icon.png" alt="" />
-        <span>Q-Macs Editor</span>
-      </a>
-      <div class="navlinks">
-        <a href="#security">Security</a>
-        <a href="#rqmod">RQmod</a>
-        <a href="#themes">Themes</a>
-        <a href="#workspace">Workspace</a>
-        <a href="/privacy.html">Privacy</a>
-        <a href="#release">Release</a>
-      </div>
-    </nav>
+  <body id="top">
+    <header>
+      <nav class="topbar" aria-label="Main navigation">
+        <a class="brand" href="/" aria-label="Qmacs Editor home">
+          <img src="/assets/qmacs-icon.webp" alt="" width="40" height="40" />
+          Qmacs Editor
+        </a>
+        <div class="navlinks">
+          <a href="/#whats-new">What’s new</a>
+          <a href="/#workspace">Screenshots</a>
+          <a href="/#security">Security</a>
+          <a href="/support.html">Support</a>
+        </div>
+        <a class="author" href="https://grigaliunas.uk" rel="author">
+          <span>By</span> dr. Šarūnas Grigaliūnas
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+        </a>
+      </nav>
+    </header>
 
-    <main id="top">
+    <main>
+      <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <symbol id="apple" viewBox="0 0 24 24">
+          <path fill="currentColor" stroke="none" d="M17.04 12.63c.03 3.53 3.1 4.7 3.14 4.72-.03.08-.49 1.68-1.62 3.33-.98 1.43-1.99 2.85-3.59 2.88-1.57.03-2.08-.93-3.88-.93s-2.36.9-3.85.96c-1.54.06-2.72-1.54-3.7-2.96C1.52 17.71-.02 12.4 2.05 8.82 3.07 7.04 4.9 5.91 6.9 5.88c1.51-.03 2.95 1.01 3.88 1.01.92 0 2.67-1.25 4.5-1.07.77.03 2.92.31 4.31 2.34-.11.07-2.58 1.51-2.55 4.47ZM14.1 3.89C14.92 2.9 15.47 1.52 15.32.15c-1.17.05-2.58.78-3.42 1.77-.75.88-1.4 2.28-1.22 3.62 1.3.1 2.62-.66 3.42-1.65Z" transform="translate(1 0)"/>
+        </symbol>
+        <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+        <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+      </svg>
+
       <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-media" aria-hidden="true"></div>
-        <div class="hero-scrim" aria-hidden="true"></div>
-        <div class="hero-content">
-          <img class="hero-icon" src="/assets/qmacs-icon.png" alt="" />
-          <p class="eyebrow">Native macOS encrypted editor</p>
-          <h1 id="hero-title">Q-Macs Editor</h1>
-          <p class="hero-copy">
-            A post-quantum-minded workspace for encrypted notes, programmable buffers, and offline-first knowledge work.
-          </p>
-          <div class="hero-actions" aria-label="Primary actions">
-            <a class="button primary" href="#release">Get the macOS build</a>
-            <a class="button secondary" href="#workspace">View workspace</a>
+        <a class="version" href="#whats-new">Version 0.4.0 <svg aria-hidden="true"><use href="#next"/></svg></a>
+        <h1 id="hero-title">Qmacs Editor</h1>
+        <p>Write Markdown on Mac. Keep private notes in an<br class="wide-break" /> encrypted vault across Mac, iPhone and iPad.</p>
+        <div class="actions">
+          <a class="button primary" href="https://apps.apple.com/app/qmacs-editor/id6787904918">
+            <svg aria-hidden="true"><use href="#apple"/></svg>View on the App Store
+          </a>
+          <a class="button secondary" href="#workspace">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 18 5-5 3 3 4.5-5 4.5 5"/></svg>
+            Screenshots
+          </a>
+        </div>
+        <div class="devices">
+          <a class="desktop" data-zoom href="/assets/0.4.0/mac-editor.webp" aria-label="Enlarge the Mac editor screenshot">
+            <img src="/assets/0.4.0/mac-editor.webp" alt="Markdown field notes and the preview inspector in Qmacs Editor on Mac" width="2340" height="1544" fetchpriority="high" />
+          </a>
+          <a class="handset" data-zoom href="/assets/0.4.0/phone-library.webp" aria-label="Enlarge the iPhone vault screenshot">
+            <img src="/assets/0.4.0/phone-library.webp" alt="The vault and its list of notes in Qmacs Editor on iPhone" width="1320" height="2868" fetchpriority="high" />
+          </a>
+        </div>
+        <div class="mobile-credit">By <a href="https://grigaliunas.uk" rel="author">dr. Šarūnas Grigaliūnas</a></div>
+      </section>
+
+      <section class="section updates" id="whats-new" aria-labelledby="update-heading">
+        <p class="eyebrow">What’s new in 0.4.0</p>
+        <h2 id="update-heading">One vault for all your devices.</h2>
+        <div class="columns">
+          <article>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="4.3"/><path d="M12 7.7V5.8m0 12.4v-1.9M5.8 12h1.9m8.6 0h1.9"/></svg>
+            <h3>Choose a fixed size</h3>
+            <p>Create a vault from 1 to 32 MiB. Qmacs encrypts the unused space too, so the file stays the same size as you write.</p>
+          </article>
+          <article>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3M7 8h6M7 12h3m2 5 7-7 2 2-7 7-3 1Z"/></svg>
+            <h3>Open straight to your notes</h3>
+            <p>Unlock on Mac to return to your notes. If the vault is empty, choose <strong>New Vault Note</strong> to start writing.</p>
+          </article>
+          <article>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3 8 8 10 5-2 8-5 8-10V6Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>
+            <h3>Convert when you’re ready</h3>
+            <p>New vaults use ML-KEM-1024 for key encapsulation. Existing v2 vaults keep their format until you convert them on Mac.</p>
+          </article>
+        </div>
+        <a class="text-link" href="/support.html#migration">How to upgrade a vault <svg aria-hidden="true"><use href="#next"/></svg></a>
+      </section>
+
+      <section class="section gallery" data-gallery id="workspace" aria-labelledby="gallery-title">
+        <div class="gallery-info">
+          <p class="eyebrow">Inside Qmacs</p>
+          <h2 id="gallery-title">Screenshots</h2>
+          <div class="gallery-tabs" role="group" aria-label="Screenshot device">
+            <button type="button" class="gallery-tab active" aria-pressed="true" data-device="Mac">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-4 0h8"/></svg>
+              Mac
+            </button>
+            <button type="button" class="gallery-tab" aria-pressed="false" data-device="iPhone">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 5h2"/></svg>
+              iPhone
+            </button>
+            <button type="button" class="gallery-tab" aria-pressed="false" data-device="iPad">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="M11 19h2"/></svg>
+              iPad
+            </button>
           </div>
+          <p class="device-copy" data-description>Write and preview Markdown side by side. Keep a separate undo history for each document and edit ordinary files while your vault is locked.</p>
+        </div>
+        <figure>
+          <a class="gallery-stage" data-zoom href="/assets/0.4.0/mac-editor.webp" aria-label="Enlarge screenshot">
+            <img data-gallery-image src="/assets/0.4.0/mac-editor.webp" alt="Mac editor showing a Markdown document with a live preview and a separate vault in the sidebar" loading="lazy" />
+            <span class="round"><svg aria-hidden="true"><use href="#expand"/></svg></span>
+          </a>
+          <figcaption class="controls">
+            <button class="round" type="button" data-prev aria-label="Previous screenshot"><svg aria-hidden="true"><use href="#next"/></svg></button>
+            <span data-caption aria-live="polite">Markdown and preview</span>
+            <button class="round" type="button" data-next aria-label="Next screenshot"><svg aria-hidden="true"><use href="#next"/></svg></button>
+          </figcaption>
+        </figure>
+      </section>
+
+      <dialog aria-label="Enlarged screenshots">
+        <button class="round" type="button" data-close aria-label="Close screenshots" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+        <a data-original target="_blank" rel="noopener" aria-label="Open full resolution screenshot in a new tab"><img alt="" /></a>
+        <div class="controls">
+          <button class="round" type="button" data-prev aria-label="Previous screenshot"><svg aria-hidden="true"><use href="#next"/></svg></button>
+          <span data-caption aria-live="polite"></span>
+          <button class="round" type="button" data-next aria-label="Next screenshot"><svg aria-hidden="true"><use href="#next"/></svg></button>
+        </div>
+      </dialog>
+
+      <section class="section guide" id="security" aria-labelledby="security-title">
+        <div>
+          <p class="eyebrow">Security &amp; storage</p>
+          <h2 id="security-title">What stays private?</h2>
+          <p>Only notes saved in the vault are encrypted by Qmacs. Ordinary files and their recovery drafts are plain text.</p>
+          <a class="text-link" href="/privacy.html">Privacy policy <svg aria-hidden="true"><use href="#next"/></svg></a>
+        </div>
+        <div class="questions">
+          <details open>
+            <summary>Where are my notes stored?</summary>
+            <p>Keep <code>vault.qmacs</code> in a local folder or share it through iCloud Drive on the same Apple Account. On iPhone and iPad you can also choose another Files provider, a Git working copy or a GitHub repository.</p>
+            <p>Each save rewrites the whole encrypted vault. A storage provider can still see the file size, timestamps and version history.</p>
+          </details>
+          <details>
+            <summary>How does the new encryption work?</summary>
+            <p>Version 3 vaults use Argon2id and HKDF-SHA-256 to derive keys, ML-KEM-1024 for key encapsulation and XChaCha20-Poly1305 for authenticated encryption. The Qmacs vault format has not been independently audited.</p>
+            <p>Use a strong, unique master passphrase. Anyone with a copy of the file can try password guesses offline. Optional unlock codes add an app-level check. Qmacs cannot reset your password.</p>
+          </details>
+          <details>
+            <summary>Can I open an older vault?</summary>
+            <p>Yes. Version 2 vaults open and save in their original format. Update every device to 0.4.0 or later before sharing a new vault or converting one. Keep a separate backup, unlock on Mac and choose <strong>Convert to PQC Image…</strong> under <strong>Unlocked Vault</strong>.</p>
+          </details>
+          <details>
+            <summary>What happens if the vault fills up?</summary>
+            <p>The last saved file stays intact. If Qmacs reports unsaved edits, keep it running. Reduce the contents and retry or follow the <a href="/support.html#recovery">recovery instructions</a>.</p>
+          </details>
         </div>
       </section>
 
-      <section class="section intro" id="security" aria-labelledby="security-title">
-        <div class="section-inner two-column">
-          <div>
-            <p class="eyebrow">Built for local trust</p>
-            <h2 id="security-title">Encrypted first, extensible second.</h2>
-          </div>
-          <div class="intro-copy">
-            <p>
-              Q-Macs keeps ordinary editable files separate from a password-gated encrypted vault. Create a vault with a master password, store it in the default <code>~/.qmacs</code> folder or any folder you choose, then unlock it only when protected buffers are needed.
-            </p>
-            <p>
-              The current core uses Argon2id key derivation and XChaCha20-Poly1305 authenticated encryption. Master passwords are not stored: vault.qmacs stores only an encrypted verifier, and password changes re-encrypt the vault under the new password.
-            </p>
-            <p>
-              Vault creation and password rotation enforce password-strength checks. MFA can be configured with RFC 6238 TOTP or a security-key code, including a YubiKey static password slot.
-            </p>
-            <p>
-              PQC sync and signature gates are designed into the architecture. The app is useful without accounts, network access, or cloud sync.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section class="section proof" aria-label="Cryptographic posture">
-        <div class="section-inner proof-grid">
-          <article>
-            <strong>XChaCha20-Poly1305</strong>
-            <span>Authenticated local encryption for vault payloads and buffer snapshots.</span>
+      <section class="section tools" aria-labelledby="tools-title">
+        <p class="eyebrow">On the Mac</p>
+        <h2 id="tools-title">Tools for text and code</h2>
+        <div class="columns">
+          <article id="themes">
+            <h3>Themes and syntax</h3>
+            <p>Choose Light, Dark or Qmacs. Import a JSON palette and let the editor detect the language, or set it yourself.</p>
           </article>
           <article>
-            <strong>Argon2id</strong>
-            <span>Memory-hard password derivation in the Rust core.</span>
+            <h3>Local Lisp queries</h3>
+            <p>Run a query across open documents. Find notes by tag, count words or list titles without leaving the editor.</p>
           </article>
-          <article>
-            <strong>PQC-ready gates</strong>
-            <span>ML-KEM and ML-DSA integration points are explicit in the security model.</span>
+          <article id="rqmod">
+            <h3>RQmod validation</h3>
+            <p>Check <code>.rqmod</code> audit declarations for missing sections and syntax warnings. Validation runs locally without executing a quantum backend.</p>
           </article>
-          <article>
-            <strong>Offline by default</strong>
-            <span>No account or server dependency in the current macOS build.</span>
-          </article>
-          <article>
-            <strong>Vault folder choice</strong>
-            <span>Use the default ~/.qmacs location or pick a folder for vault.qmacs.</span>
-          </article>
-          <article>
-            <strong>Password rewrap</strong>
-            <span>Change the master password by re-encrypting the vault, with no plaintext password storage.</span>
-          </article>
-          <article>
-            <strong>MFA ready</strong>
-            <span>Require TOTP or a security-key code in addition to the master password.</span>
-          </article>
-        </div>
-      </section>
-
-      <section class="section rqmod" id="rqmod" aria-labelledby="rqmod-title">
-        <div class="section-inner rqmod-layout">
-          <div>
-            <p class="eyebrow">RQmod syntax</p>
-            <h2 id="rqmod-title">Post-quantum risk models as editable text.</h2>
-            <p>
-              Q-Macs Editor now includes an RQmod buffer mode for `.rqmod` audit models. Write target declarations, Transit / Use / Rest layers, QARS-NI scoring windows, optional quantum backend settings, and evidence outputs in one encrypted workspace.
-            </p>
-            <div class="rqmod-pills" aria-label="RQmod capabilities">
-              <span>.rqmod buffers</span>
-              <span>QARS-NI</span>
-              <span>CBOM</span>
-              <span>QASM2</span>
-              <span>ResilQ IR</span>
-            </div>
-          </div>
-          <div class="syntax-card" aria-label="RQmod syntax example">
-<pre><code><span class="code-key">audit</span> <span class="code-string">"qmacs-vault-migration"</span> {
-  <span class="code-key">targets</span> = [<span class="code-string">"vault.local"</span>, <span class="code-string">"sync-relay.internal"</span>]
-
-  <span class="code-key">layers</span> {
-    <span class="code-type">transit</span> { tls, ssh, certs }
-    <span class="code-type">use</span>     { openssl, jwt, runtime }
-    <span class="code-type">rest</span>    { vault, backups, kms }
-  }
-
-  <span class="code-key">score</span> <span class="code-type">qars_ni</span> {
-    mosca { t_protect=<span class="code-string">"24mo"</span>; t_data=<span class="code-string">"10y"</span> }
-  }
-
-  <span class="code-key">backend</span> <span class="code-type">quantum</span> { emit = qasm2; max_width = <span class="code-number">3</span> }
-  <span class="code-key">output</span> { formats = [json, cbom, qasm] }
-}</code></pre>
-          </div>
-        </div>
-      </section>
-
-      <section class="section themes" id="themes" aria-labelledby="themes-title">
-        <div class="section-inner themes-layout">
-          <div>
-            <p class="eyebrow">Editor appearance</p>
-            <h2 id="themes-title">Theme support for encrypted editing.</h2>
-            <p>
-              Q-Macs Editor supports themes across the editor, inspector, and syntax preview. It includes Light, Dark, and Q-Macs palettes, plus a local JSON theme importer for custom editor colors. Syntax mode can stay automatic or be pinned to Plain Text, Markdown, Lisp, or RQmod.
-            </p>
-            <div class="theme-pills" aria-label="Theme and syntax options">
-              <span>Light</span>
-              <span>Dark</span>
-              <span>Q-Macs</span>
-              <span>Custom JSON</span>
-              <span>Syntax picker</span>
-            </div>
-          </div>
-          <div class="theme-console" aria-label="Q-Macs theme preview">
-            <div class="theme-console-bar">
-              <span>Q-Macs</span>
-              <div class="theme-swatches" aria-hidden="true">
-                <i style="--swatch:#1c1c1c"></i>
-                <i style="--swatch:#282828"></i>
-                <i style="--swatch:#8cd0d3"></i>
-                <i style="--swatch:#6fb86f"></i>
-                <i style="--swatch:#f0dfaf"></i>
-                <i style="--swatch:#cc9393"></i>
-              </div>
-            </div>
-<pre><code><span class="qmacs-key">audit</span> <span class="qmacs-string">"vault"</span> {
-  <span class="qmacs-key">score</span> <span class="qmacs-type">qars_ni</span> {
-    mosca { t_quantum=<span class="qmacs-number">"96mo"</span> }
-  }
-  <span class="qmacs-key">theme</span> = <span class="qmacs-string">"custom-json"</span>
-}</code></pre>
-          </div>
-        </div>
-      </section>
-
-      <section class="section workspace" id="workspace" aria-labelledby="workspace-title">
-        <div class="section-inner">
-          <div class="section-heading">
-            <p class="eyebrow">Programmable knowledge work</p>
-            <h2 id="workspace-title">Buffers, Lisp queries, and a quiet Mac-native surface.</h2>
-          </div>
-
-          <div class="gallery" data-gallery>
-            <div class="gallery-stage">
-              <img
-                data-gallery-image
-                src="/assets/qmacs-editor.png"
-                alt="Q-Macs Editor showing encrypted workspace buffers"
-              />
-            </div>
-            <div class="gallery-tabs" role="list" aria-label="Product screenshots">
-              <button class="gallery-tab active" type="button" data-image="/assets/qmacs-editor.png" data-alt="Q-Macs Editor showing encrypted workspace buffers">
-                Editor
-              </button>
-              <button class="gallery-tab" type="button" data-image="/assets/qmacs-crypto.png" data-alt="Q-Macs Editor crypto dashboard">
-                Crypto
-              </button>
-              <button class="gallery-tab" type="button" data-image="/assets/qmacs-lisp.png" data-alt="Q-Macs Editor Lisp workflow surface">
-                Lisp
-              </button>
-              <button class="gallery-tab" type="button" data-image="/assets/qmacs-lock.png" data-alt="Q-Macs Editor lock screen">
-                Lock
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="section features" aria-labelledby="features-title">
-        <div class="section-inner">
-          <div class="section-heading compact">
-            <p class="eyebrow">Desktop workflows</p>
-            <h2 id="features-title">A focused editor with room to become a command center.</h2>
-          </div>
-          <div class="feature-grid">
-            <article>
-              <h3>Encrypted vaults</h3>
-              <p>Create a master-password vault, unlock it on demand, and store it in ~/.qmacs or a chosen folder.</p>
-            </article>
-            <article>
-              <h3>Password rotation</h3>
-              <p>Change the master password by writing a new encrypted verifier and re-encrypting vault.qmacs.</p>
-            </article>
-            <article>
-              <h3>MFA controls</h3>
-              <p>Configure TOTP or security-key code verification before protected vault buffers unlock.</p>
-            </article>
-            <article>
-              <h3>Buffer model</h3>
-              <p>Notes, dashboards, and scratch scripts share one programmable buffer model.</p>
-            </article>
-            <article>
-              <h3>Embedded Lisp</h3>
-              <p>Run small local queries for titles, tags, word counts, and status checks.</p>
-            </article>
-            <article>
-              <h3>RQmod syntax</h3>
-              <p>Validate encrypted `.rqmod` audit models and preview expected evidence artefacts.</p>
-            </article>
-            <article>
-              <h3>Theme import</h3>
-              <p>Themes are supported: switch Light, Dark, or Q-Macs palettes and paste custom theme JSON locally.</p>
-            </article>
-            <article>
-              <h3>Mac-native chrome</h3>
-              <p>Sidebar, inspector, commands, settings, and keyboard paths fit desktop habits.</p>
-            </article>
-          </div>
         </div>
       </section>
 
       <section class="section release" id="release" aria-labelledby="release-title">
-        <div class="section-inner release-layout">
-          <div>
-            <p class="eyebrow">Release track</p>
-            <h2 id="release-title">Preparing for Mac App Store review.</h2>
-            <p>
-              Q-Macs Editor has App Store artwork, screenshots, privacy manifest, sandbox entitlements, and a signed package script ready for Apple Developer credentials.
-            </p>
-          </div>
-          <div class="release-panel">
-            <span class="status-pill">macOS build 0.1.0</span>
-            <ul>
-              <li>Native SwiftUI interface</li>
-              <li>Rust cryptographic core</li>
-              <li>Local encrypted vault</li>
-              <li>RQmod syntax validator</li>
-              <li>Theme and syntax switching</li>
-              <li>Vercel-hosted product page</li>
-            </ul>
-            <a class="button primary wide" href="mailto:hello@qmacs.app?subject=Q-Macs%20Editor%20beta">Request beta access</a>
-          </div>
-        </div>
+        <img src="/assets/qmacs-icon.webp" alt="" width="76" height="76" loading="lazy" />
+        <h2 id="release-title">Get Qmacs Editor</h2>
+        <p>Version 0.4.0 for Apple silicon Macs with macOS 14 or later, <br class="wide-break" />iPhone with iOS 17 or later and iPad with iPadOS 17 or later.</p>
+        <a class="button primary" href="https://apps.apple.com/app/qmacs-editor/id6787904918">
+          <svg aria-hidden="true"><use href="#apple"/></svg>View on the App Store
+        </a>
       </section>
     </main>
 
-    <footer class="footer">
-      <span>Q-Macs Editor</span>
-      <span>
-        <a href="https://qgpl.org/" rel="noreferrer">QGPL v3.0</a>
-        ·
-        <a href="/license.html">License</a>
-        ·
-        <a href="/privacy.html">Privacy</a>
-      </span>
+    <footer>
+      <div class="footer">
+        <div>Qmacs Editor <span>by <a href="https://grigaliunas.uk" rel="author">dr. Šarūnas Grigaliūnas</a></span></div>
+        <nav aria-label="Footer">
+          <a href="/support.html">Support</a>
+          <a href="/privacy.html">Privacy</a>
+          <a href="/license.html">License</a>
+          <a href="https://qgpl.org/" rel="noreferrer">QGPL v3.0</a>
+        </nav>
+      </div>
     </footer>
-
-    <script type="module" src="/src/main.js"></script>
   </body>
 </html>
