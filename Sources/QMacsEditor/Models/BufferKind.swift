@@ -42,7 +42,7 @@ enum BufferKind: String, CaseIterable, Codable, Identifiable {
     var preferredFileExtension: String {
         switch self {
         case .note:
-            "qnote"
+            "md"
         case .dashboard:
             "qdashboard"
         case .lisp:
@@ -59,7 +59,7 @@ enum BufferKind: String, CaseIterable, Codable, Identifiable {
     }
 
     var defaultFileName: String {
-        "Untitled \(title).\(preferredFileExtension)"
+        self == .note ? "Untitled.md" : "Untitled \(title).\(preferredFileExtension)"
     }
 
     var defaultTitle: String {
@@ -89,7 +89,7 @@ enum BufferKind: String, CaseIterable, Codable, Identifiable {
             .lisp
         case "rqmod":
             .rqmod
-        case "qterminal", "qterm", "terminal", "term", "log":
+        case "qterminal", "qterm", "terminal", "term", "log", "sh":
             .terminal
         case "qnote", "md", "markdown", "txt", "text":
             .note

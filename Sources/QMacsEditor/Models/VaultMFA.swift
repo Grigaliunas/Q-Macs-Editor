@@ -14,7 +14,7 @@ enum VaultMFAMethod: String, CaseIterable, Codable, Identifiable {
         case .totp:
             "TOTP"
         case .securityKey:
-            "Security Key"
+            "Static Key Code"
         }
     }
 
@@ -23,7 +23,7 @@ enum VaultMFAMethod: String, CaseIterable, Codable, Identifiable {
         case .none:
             "Master password only"
         case .totp:
-            "Authenticator app code"
+            "Supplemental local authenticator code check"
         case .securityKey:
             "YubiKey static slot or key code"
         }

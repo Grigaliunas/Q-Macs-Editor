@@ -6,9 +6,19 @@
   <string>4JCG68HRT2.org.qgpl.qmacs.editor</string>
   <key>com.apple.developer.team-identifier</key>
   <string>4JCG68HRT2</string>
+  <key>com.apple.developer.icloud-services</key>
+  <array><string>CloudDocuments</string></array>
+  <key>com.apple.developer.icloud-container-environment</key>
+  <string>Production</string>
+  <key>com.apple.developer.icloud-container-identifiers</key>
+  <array><string>iCloud.org.qgpl.qmacs.editor</string></array>
+  <key>com.apple.developer.ubiquity-container-identifiers</key>
+  <array><string>iCloud.org.qgpl.qmacs.editor</string></array>
   <key>com.apple.security.app-sandbox</key>
   <true/>
   <key>com.apple.security.files.user-selected.read-write</key>
+  <true/>
+  <key>com.apple.security.files.bookmarks.app-scope</key>
   <true/>
 </dict>
 </plist>

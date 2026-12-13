@@ -1,5 +1,29 @@
 import Foundation
 
+enum BufferTextEncoding: String, Hashable, CaseIterable {
+    case utf8, utf16LittleEndian, utf16BigEndian, utf32LittleEndian, utf32BigEndian
+
+    var foundationEncoding: String.Encoding {
+        switch self {
+        case .utf8: .utf8
+        case .utf16LittleEndian: .utf16LittleEndian
+        case .utf16BigEndian: .utf16BigEndian
+        case .utf32LittleEndian: .utf32LittleEndian
+        case .utf32BigEndian: .utf32BigEndian
+        }
+    }
+
+    var byteOrderMark: Data {
+        switch self {
+        case .utf8: Data([0xEF, 0xBB, 0xBF])
+        case .utf16LittleEndian: Data([0xFF, 0xFE])
+        case .utf16BigEndian: Data([0xFE, 0xFF])
+        case .utf32LittleEndian: Data([0xFF, 0xFE, 0x00, 0x00])
+        case .utf32BigEndian: Data([0x00, 0x00, 0xFE, 0xFF])
+        }
+    }
+}
+
 struct EditorBuffer: Identifiable, Codable, Hashable {
     var id: String
     var title: String
@@ -11,6 +35,12 @@ struct EditorBuffer: Identifiable, Codable, Hashable {
     var encryptedSnapshot: String?
     var sourcePath: String?
 
+    // File-session state is deliberately excluded from vault JSON and preferences.
+    var diskSignature: String? = nil
+    var fileEncoding: BufferTextEncoding = .utf8
+    var hasByteOrderMark = false
+    var sourceBookmark: Data? = nil
+
     init(
         id: String = UUID().uuidString,
         title: String,
@@ -20,7 +50,11 @@ struct EditorBuffer: Identifiable, Codable, Hashable {
         tags: [String] = [],
         updatedAt: Date = .now,
         encryptedSnapshot: String? = nil,
-        sourcePath: String? = nil
+        sourcePath: String? = nil,
+        diskSignature: String? = nil,
+        fileEncoding: BufferTextEncoding = .utf8,
+        hasByteOrderMark: Bool = false,
+        sourceBookmark: Data? = nil
     ) {
         self.id = id
         self.title = title
@@ -31,6 +65,10 @@ struct EditorBuffer: Identifiable, Codable, Hashable {
         self.updatedAt = updatedAt
         self.encryptedSnapshot = encryptedSnapshot
         self.sourcePath = sourcePath
+        self.diskSignature = diskSignature
+        self.fileEncoding = fileEncoding
+        self.hasByteOrderMark = hasByteOrderMark
+        self.sourceBookmark = sourceBookmark
     }
 
     private enum CodingKeys: String, CodingKey {

@@ -7,6 +7,7 @@ struct InspectorView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 EditorToolsPanel(store: store)
+                    .disabled(store.isBusy && store.selectedBuffer?.location == .vault)
                 if store.showPreview {
                     EditorPreviewPanel(store: store)
                 }
@@ -15,6 +16,7 @@ struct InspectorView: View {
                     RqmodPanel(store: store)
                 }
                 BufferMetadataPanel(store: store)
+                    .disabled(store.isBusy && store.selectedBuffer?.location == .vault)
             }
             .padding(16)
         }
@@ -110,7 +112,9 @@ private struct EditorPreviewPanel: View {
                             text: .constant(buffer.body),
                             theme: store.selectedTheme,
                             syntax: store.activeSyntaxProfile,
-                            isEditable: false
+                            isEditable: false,
+                            documentID: buffer.id,
+                            isVaultDocument: buffer.location == .vault
                         )
                         .frame(minHeight: 240, idealHeight: 300)
                         .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
@@ -128,9 +132,10 @@ private struct MarkdownPreview: View {
     let text: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ForEach(Array(text.components(separatedBy: .newlines).enumerated()), id: \.offset) { _, line in
-                markdownLine(line)
+        let lines = text.components(separatedBy: .newlines)
+        LazyVStack(alignment: .leading, spacing: 8) {
+            ForEach(lines.indices, id: \.self) { index in
+                markdownLine(lines[index])
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -270,10 +275,14 @@ private struct BufferMetadataPanel: View {
         Panel(title: "Metadata", systemImage: "tag") {
             VStack(alignment: .leading, spacing: 10) {
                 if let buffer = store.selectedBuffer {
-                    TextField("Tags", text: tagBinding(for: buffer))
-                        .textFieldStyle(.roundedBorder)
+                    if buffer.location == .vault {
+                        TextField("Tags", text: tagBinding(for: buffer))
+                            .textFieldStyle(.roundedBorder)
+                    } else if buffer.sourcePath != nil {
+                        ManifestRow(label: "File tags", value: buffer.tags.joined(separator: ", "))
+                            .help("These tags are derived from the file type and extension.")
+                    }
 
-                    ManifestRow(label: "Words", value: "\(buffer.body.split(whereSeparator: { $0.isWhitespace }).count)")
                     ManifestRow(label: "Updated", value: buffer.updatedAt.formatted(date: .abbreviated, time: .shortened))
                 } else {
                     Text("No buffer")

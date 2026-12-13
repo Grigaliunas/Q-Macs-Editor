@@ -1,0 +1,774 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0A89D14BD6DD192D22ADFF4C /* CQMacsCore.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = DFD8EDD664DA8A485B043756 /* CQMacsCore.xcframework */; };
+		11B483986A23D2928EF0F57B /* MobileTextFileEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55563F69AD6CCC8FB0EC3FA3 /* MobileTextFileEditor.swift */; };
+		146169191BE6C45637043754 /* MobileWorkspace.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4CEE7352AA18B80C5E22C6F /* MobileWorkspace.swift */; };
+		158EA8B07F432C2C937C8D85 /* StorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62EB6448CB2C8C880134F078 /* StorageTests.swift */; };
+		1B90B54D9344A6490877FE52 /* mac-v2-fixture.qmacs in Resources */ = {isa = PBXBuildFile; fileRef = 98E2051AC833C3F79CBFCBE1 /* mac-v2-fixture.qmacs */; };
+		1CC4F06616263115F543DF9E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = D322CEBEEF0D73F827C13656 /* PrivacyInfo.xcprivacy */; };
+		27376653242FBD482A82652E /* MobileGitHubConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3046F01E4D11C9C2DEFCE0CD /* MobileGitHubConfiguration.swift */; };
+		27DCE8FFE17F58969532796C /* VaultMFA.swift in Sources */ = {isa = PBXBuildFile; fileRef = 135197F123385D38C9436B54 /* VaultMFA.swift */; };
+		2E81DF51F15E9AA1D87625B2 /* QMacsCoreBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6A0689139D8F1135AEA5FE0 /* QMacsCoreBridge.swift */; };
+		39C08EA5A5F0E024569D339C /* SyncSettingsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E359A2921D942132C5A9763 /* SyncSettingsUITests.swift */; };
+		465DFF82E492A4A55970A6E7 /* MobileSyncSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = E432EEA13B6CC1007B620754 /* MobileSyncSettings.swift */; };
+		48CAF83E16A7C6D87DF2637C /* RqmodValidation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34F602904C50305546CD5B9F /* RqmodValidation.swift */; };
+		51A016AE003C011078AF16E5 /* UIStateWorkspaceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 186ECC1095A7A89E3B91217D /* UIStateWorkspaceTests.swift */; };
+		52E5855DEAC967193888308B /* BufferLocation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7552D79A86D708E2201FD9C /* BufferLocation.swift */; };
+		54B7AB391EB028DF1B4CED61 /* MobileVaultStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AD77EC91DFB989A914710AA /* MobileVaultStorage.swift */; };
+		63F6AB1598ADD5C2537DFED4 /* GitHubVaultTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B590AE011F74FE2A4A515937 /* GitHubVaultTests.swift */; };
+		72B4BB0BB99EFD0304A593D4 /* GitHubVaultTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 576E6C2EF04C459825C24E91 /* GitHubVaultTransport.swift */; };
+		75279D259587F77E44BB0DF9 /* VaultMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C3951049DF3ABBBFEBB0A66 /* VaultMetadata.swift */; };
+		785F3114F311237CB1FB5E1D /* VaultLockDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = C03A7B129E7DB1EB297EE775 /* VaultLockDraft.swift */; };
+		84B3E4732EECC2DC35C11FB0 /* PasswordStrength.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F9C77525D9DE5F44BCCDF93 /* PasswordStrength.swift */; };
+		958A91F41FBFE7DE2C834A86 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E757287CF8AC93086574CEFF /* Assets.xcassets */; };
+		A13FA566C54C9E86356135B2 /* MobileVaultCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C9A120E467110CCE16717EA /* MobileVaultCodec.swift */; };
+		A9390B334DF03D7A513C3E08 /* MobileWorkspaceLaunch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46AC980DF8E065A6A4671605 /* MobileWorkspaceLaunch.swift */; };
+		ACFB93E926BC9F0AD5497C68 /* QmacsMobileApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 846F4AB59F56CE066C0A4DD3 /* QmacsMobileApp.swift */; };
+		B1AE1C4874142A9A405F0436 /* TOTP.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17ECF5626C2E4B225E833DF /* TOTP.swift */; };
+		B540C60491F87B896637A651 /* CryptoManifest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC588FB63FF680AA87D564C /* CryptoManifest.swift */; };
+		B58591CA3665A0929F6A58F6 /* VaultCodecTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5C3CCC8DE68DBEC97B17685 /* VaultCodecTests.swift */; };
+		BB58F6EBCBB94305890E6FC6 /* VaultFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3FCFCFF6A5BD6AE716BE825 /* VaultFile.swift */; };
+		C17D5F359D03197BE371CC80 /* CloudVaultDocuments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 492909BEE5A84ECEEFDA9F5A /* CloudVaultDocuments.swift */; };
+		C31C268F7F1CF8E9660FFE0E /* BufferKind.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD073AB469D7E013EA129173 /* BufferKind.swift */; };
+		DA1837000F428BAFF39B9876 /* FileVaultService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EC02C3AD99595CF1B2E494A /* FileVaultService.swift */; };
+		DA3B60C8CB1455E4B5D14C3B /* EditorBuffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0593BE70E4885EC34D9DDCCE /* EditorBuffer.swift */; };
+		F21A9E283E3239395055268F /* UIStateTextFileTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFE7EFDC1F2E440ED14BCEFD /* UIStateTextFileTests.swift */; };
+		FE4E1FE01316A2F640C7FDB0 /* PrivateFileStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA33FC30AFD115F4358D4722 /* PrivateFileStorage.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		1EBB032A6F40976635B95402 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = ECA154027949872C86084101 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9B675207CB5AA4B701F8FACF;
+			remoteInfo = QmacsMobile;
+		};
+		CB7307E7E7C6F9E4EC98562A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = ECA154027949872C86084101 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9B675207CB5AA4B701F8FACF;
+			remoteInfo = QmacsMobile;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0593BE70E4885EC34D9DDCCE /* EditorBuffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorBuffer.swift; sourceTree = "<group>"; };
+		0AD77EC91DFB989A914710AA /* MobileVaultStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobileVaultStorage.swift; sourceTree = "<group>"; };
+		135197F123385D38C9436B54 /* VaultMFA.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultMFA.swift; sourceTree = "<group>"; };
+		186ECC1095A7A89E3B91217D /* UIStateWorkspaceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIStateWorkspaceTests.swift; sourceTree = "<group>"; };
+		282D366D4A19D834D0544BFE /* QmacsMobile.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = QmacsMobile.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2F9C77525D9DE5F44BCCDF93 /* PasswordStrength.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordStrength.swift; sourceTree = "<group>"; };
+		3046F01E4D11C9C2DEFCE0CD /* MobileGitHubConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobileGitHubConfiguration.swift; sourceTree = "<group>"; };
+		34F602904C50305546CD5B9F /* RqmodValidation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RqmodValidation.swift; sourceTree = "<group>"; };
+		46AC980DF8E065A6A4671605 /* MobileWorkspaceLaunch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobileWorkspaceLaunch.swift; sourceTree = "<group>"; };
+		492909BEE5A84ECEEFDA9F5A /* CloudVaultDocuments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudVaultDocuments.swift; sourceTree = "<group>"; };
+		55563F69AD6CCC8FB0EC3FA3 /* MobileTextFileEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobileTextFileEditor.swift; sourceTree = "<group>"; };
+		576E6C2EF04C459825C24E91 /* GitHubVaultTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHubVaultTransport.swift; sourceTree = "<group>"; };
+		59A5C3BEE60AB9A8ED5AD9B4 /* QmacsMobileTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = QmacsMobileTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		5EC588FB63FF680AA87D564C /* CryptoManifest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CryptoManifest.swift; sourceTree = "<group>"; };
+		62EB6448CB2C8C880134F078 /* StorageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageTests.swift; sourceTree = "<group>"; };
+		6C3951049DF3ABBBFEBB0A66 /* VaultMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultMetadata.swift; sourceTree = "<group>"; };
+		6EC02C3AD99595CF1B2E494A /* FileVaultService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileVaultService.swift; sourceTree = "<group>"; };
+		846F4AB59F56CE066C0A4DD3 /* QmacsMobileApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QmacsMobileApp.swift; sourceTree = "<group>"; };
+		8C9A120E467110CCE16717EA /* MobileVaultCodec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobileVaultCodec.swift; sourceTree = "<group>"; };
+		8E359A2921D942132C5A9763 /* SyncSettingsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncSettingsUITests.swift; sourceTree = "<group>"; };
+		98E2051AC833C3F79CBFCBE1 /* mac-v2-fixture.qmacs */ = {isa = PBXFileReference; path = "mac-v2-fixture.qmacs"; sourceTree = "<group>"; };
+		A17ECF5626C2E4B225E833DF /* TOTP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TOTP.swift; sourceTree = "<group>"; };
+		A64FD114B6B6F4234C6664BC /* QmacsMobileUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = QmacsMobileUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B590AE011F74FE2A4A515937 /* GitHubVaultTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHubVaultTests.swift; sourceTree = "<group>"; };
+		B6A0689139D8F1135AEA5FE0 /* QMacsCoreBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QMacsCoreBridge.swift; sourceTree = "<group>"; };
+		B7552D79A86D708E2201FD9C /* BufferLocation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BufferLocation.swift; sourceTree = "<group>"; };
+		C03A7B129E7DB1EB297EE775 /* VaultLockDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultLockDraft.swift; sourceTree = "<group>"; };
+		D322CEBEEF0D73F827C13656 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		DA33FC30AFD115F4358D4722 /* PrivateFileStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivateFileStorage.swift; sourceTree = "<group>"; };
+		DD073AB469D7E013EA129173 /* BufferKind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BufferKind.swift; sourceTree = "<group>"; };
+		DFD8EDD664DA8A485B043756 /* CQMacsCore.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = CQMacsCore.xcframework; path = Frameworks/CQMacsCore.xcframework; sourceTree = "<group>"; };
+		E432EEA13B6CC1007B620754 /* MobileSyncSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobileSyncSettings.swift; sourceTree = "<group>"; };
+		E757287CF8AC93086574CEFF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F3FCFCFF6A5BD6AE716BE825 /* VaultFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultFile.swift; sourceTree = "<group>"; };
+		F4CEE7352AA18B80C5E22C6F /* MobileWorkspace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobileWorkspace.swift; sourceTree = "<group>"; };
+		F5C3CCC8DE68DBEC97B17685 /* VaultCodecTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultCodecTests.swift; sourceTree = "<group>"; };
+		FFE7EFDC1F2E440ED14BCEFD /* UIStateTextFileTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIStateTextFileTests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		237ACFCD95D356F3CC22A645 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0A89D14BD6DD192D22ADFF4C /* CQMacsCore.xcframework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		3E722A4357880556F20438C2 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				AF7D553AA95BAA018F44ACE1 /* QMacsEditor */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		620E37D6149D701F862AD185 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				B590AE011F74FE2A4A515937 /* GitHubVaultTests.swift */,
+				62EB6448CB2C8C880134F078 /* StorageTests.swift */,
+				FFE7EFDC1F2E440ED14BCEFD /* UIStateTextFileTests.swift */,
+				186ECC1095A7A89E3B91217D /* UIStateWorkspaceTests.swift */,
+				F5C3CCC8DE68DBEC97B17685 /* VaultCodecTests.swift */,
+				C12E56509BD95DA93013A53E /* VaultFixtures */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		62113C9CF89D9E6BED4554A0 /* Storage */ = {
+			isa = PBXGroup;
+			children = (
+				0AD77EC91DFB989A914710AA /* MobileVaultStorage.swift */,
+			);
+			path = Storage;
+			sourceTree = "<group>";
+		};
+		629649ED72ECE4301D907EF9 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				282D366D4A19D834D0544BFE /* QmacsMobile.app */,
+				59A5C3BEE60AB9A8ED5AD9B4 /* QmacsMobileTests.xctest */,
+				A64FD114B6B6F4234C6664BC /* QmacsMobileUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		6CE877F62020B67DBBC248CB /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				DD073AB469D7E013EA129173 /* BufferKind.swift */,
+				B7552D79A86D708E2201FD9C /* BufferLocation.swift */,
+				5EC588FB63FF680AA87D564C /* CryptoManifest.swift */,
+				0593BE70E4885EC34D9DDCCE /* EditorBuffer.swift */,
+				2F9C77525D9DE5F44BCCDF93 /* PasswordStrength.swift */,
+				34F602904C50305546CD5B9F /* RqmodValidation.swift */,
+				F3FCFCFF6A5BD6AE716BE825 /* VaultFile.swift */,
+				6C3951049DF3ABBBFEBB0A66 /* VaultMetadata.swift */,
+				135197F123385D38C9436B54 /* VaultMFA.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		77A940FFC914FF6D28F7DB59 /* Vault */ = {
+			isa = PBXGroup;
+			children = (
+				8C9A120E467110CCE16717EA /* MobileVaultCodec.swift */,
+			);
+			path = Vault;
+			sourceTree = "<group>";
+		};
+		A0C919E7700E1A938686792E /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				DFD8EDD664DA8A485B043756 /* CQMacsCore.xcframework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		AF7D553AA95BAA018F44ACE1 /* QMacsEditor */ = {
+			isa = PBXGroup;
+			children = (
+				6CE877F62020B67DBBC248CB /* Models */,
+				B4BA2597CF8B527887923999 /* Resources */,
+				B0DB01F0C2C9236B6AA304D0 /* Services */,
+				BDAA976295EA72AF86D5E5EB /* Support */,
+			);
+			path = QMacsEditor;
+			sourceTree = "<group>";
+		};
+		B0DB01F0C2C9236B6AA304D0 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				492909BEE5A84ECEEFDA9F5A /* CloudVaultDocuments.swift */,
+				6EC02C3AD99595CF1B2E494A /* FileVaultService.swift */,
+				DA33FC30AFD115F4358D4722 /* PrivateFileStorage.swift */,
+				B6A0689139D8F1135AEA5FE0 /* QMacsCoreBridge.swift */,
+				C03A7B129E7DB1EB297EE775 /* VaultLockDraft.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		B4BA2597CF8B527887923999 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				D322CEBEEF0D73F827C13656 /* PrivacyInfo.xcprivacy */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		B52BD0CCF56563B98E9B2CA1 /* Q-Macs Editor */ = {
+			isa = PBXGroup;
+			children = (
+				3E722A4357880556F20438C2 /* Sources */,
+			);
+			name = "Q-Macs Editor";
+			path = ..;
+			sourceTree = "<group>";
+		};
+		BDAA976295EA72AF86D5E5EB /* Support */ = {
+			isa = PBXGroup;
+			children = (
+				A17ECF5626C2E4B225E833DF /* TOTP.swift */,
+			);
+			path = Support;
+			sourceTree = "<group>";
+		};
+		C12E56509BD95DA93013A53E /* VaultFixtures */ = {
+			isa = PBXGroup;
+			children = (
+				98E2051AC833C3F79CBFCBE1 /* mac-v2-fixture.qmacs */,
+			);
+			path = VaultFixtures;
+			sourceTree = "<group>";
+		};
+		D49FC06C7ABE8C84E19A84D4 = {
+			isa = PBXGroup;
+			children = (
+				E757287CF8AC93086574CEFF /* Assets.xcassets */,
+				DB06334AEBE06A72AF7C8BF5 /* App */,
+				E926E8A7454F691C78242568 /* Git */,
+				B52BD0CCF56563B98E9B2CA1 /* Q-Macs Editor */,
+				62113C9CF89D9E6BED4554A0 /* Storage */,
+				620E37D6149D701F862AD185 /* Tests */,
+				EDB2387C56D04D92DA4264FC /* UITests */,
+				77A940FFC914FF6D28F7DB59 /* Vault */,
+				A0C919E7700E1A938686792E /* Frameworks */,
+				629649ED72ECE4301D907EF9 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		DB06334AEBE06A72AF7C8BF5 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				E432EEA13B6CC1007B620754 /* MobileSyncSettings.swift */,
+				55563F69AD6CCC8FB0EC3FA3 /* MobileTextFileEditor.swift */,
+				F4CEE7352AA18B80C5E22C6F /* MobileWorkspace.swift */,
+				46AC980DF8E065A6A4671605 /* MobileWorkspaceLaunch.swift */,
+				846F4AB59F56CE066C0A4DD3 /* QmacsMobileApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		E926E8A7454F691C78242568 /* Git */ = {
+			isa = PBXGroup;
+			children = (
+				576E6C2EF04C459825C24E91 /* GitHubVaultTransport.swift */,
+				3046F01E4D11C9C2DEFCE0CD /* MobileGitHubConfiguration.swift */,
+			);
+			path = Git;
+			sourceTree = "<group>";
+		};
+		EDB2387C56D04D92DA4264FC /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				8E359A2921D942132C5A9763 /* SyncSettingsUITests.swift */,
+			);
+			path = UITests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		2680841A6F3F99AECC63B3D3 /* QmacsMobileTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3DE6D2A83C5C7A5408AEF1C3 /* Build configuration list for PBXNativeTarget "QmacsMobileTests" */;
+			buildPhases = (
+				E49A6A7E747F515C2B3CFB7B /* Sources */,
+				F1784E3C3E9FA63E784925EF /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4445693129BF36F6A36FDBB6 /* PBXTargetDependency */,
+			);
+			name = QmacsMobileTests;
+			packageProductDependencies = (
+			);
+			productName = QmacsMobileTests;
+			productReference = 59A5C3BEE60AB9A8ED5AD9B4 /* QmacsMobileTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		79C1A5FE4C48FFA29017C53C /* QmacsMobileUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 20CE7FD0652F1FA134DA307E /* Build configuration list for PBXNativeTarget "QmacsMobileUITests" */;
+			buildPhases = (
+				E3D6690D3C1BDAFAE4AAC4F8 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1E785BF90D916083E5B8F8C7 /* PBXTargetDependency */,
+			);
+			name = QmacsMobileUITests;
+			packageProductDependencies = (
+			);
+			productName = QmacsMobileUITests;
+			productReference = A64FD114B6B6F4234C6664BC /* QmacsMobileUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		9B675207CB5AA4B701F8FACF /* QmacsMobile */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F08CDE568954902911839DFF /* Build configuration list for PBXNativeTarget "QmacsMobile" */;
+			buildPhases = (
+				D3E3EAC6E02879D0058279C2 /* Sources */,
+				7C7078D8ADE08484DC24B75F /* Resources */,
+				237ACFCD95D356F3CC22A645 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = QmacsMobile;
+			packageProductDependencies = (
+			);
+			productName = QmacsMobile;
+			productReference = 282D366D4A19D834D0544BFE /* QmacsMobile.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		ECA154027949872C86084101 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					2680841A6F3F99AECC63B3D3 = {
+						DevelopmentTeam = 4JCG68HRT2;
+						ProvisioningStyle = Automatic;
+					};
+					79C1A5FE4C48FFA29017C53C = {
+						DevelopmentTeam = 4JCG68HRT2;
+						ProvisioningStyle = Automatic;
+						TestTargetID = 9B675207CB5AA4B701F8FACF;
+					};
+					9B675207CB5AA4B701F8FACF = {
+						DevelopmentTeam = 4JCG68HRT2;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 235B746AB77AE0B16076EFB3 /* Build configuration list for PBXProject "QmacsMobile" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = D49FC06C7ABE8C84E19A84D4;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 629649ED72ECE4301D907EF9 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				9B675207CB5AA4B701F8FACF /* QmacsMobile */,
+				2680841A6F3F99AECC63B3D3 /* QmacsMobileTests */,
+				79C1A5FE4C48FFA29017C53C /* QmacsMobileUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		7C7078D8ADE08484DC24B75F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				958A91F41FBFE7DE2C834A86 /* Assets.xcassets in Resources */,
+				1CC4F06616263115F543DF9E /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F1784E3C3E9FA63E784925EF /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1B90B54D9344A6490877FE52 /* mac-v2-fixture.qmacs in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		D3E3EAC6E02879D0058279C2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C31C268F7F1CF8E9660FFE0E /* BufferKind.swift in Sources */,
+				52E5855DEAC967193888308B /* BufferLocation.swift in Sources */,
+				C17D5F359D03197BE371CC80 /* CloudVaultDocuments.swift in Sources */,
+				B540C60491F87B896637A651 /* CryptoManifest.swift in Sources */,
+				DA3B60C8CB1455E4B5D14C3B /* EditorBuffer.swift in Sources */,
+				DA1837000F428BAFF39B9876 /* FileVaultService.swift in Sources */,
+				72B4BB0BB99EFD0304A593D4 /* GitHubVaultTransport.swift in Sources */,
+				27376653242FBD482A82652E /* MobileGitHubConfiguration.swift in Sources */,
+				465DFF82E492A4A55970A6E7 /* MobileSyncSettings.swift in Sources */,
+				11B483986A23D2928EF0F57B /* MobileTextFileEditor.swift in Sources */,
+				A13FA566C54C9E86356135B2 /* MobileVaultCodec.swift in Sources */,
+				54B7AB391EB028DF1B4CED61 /* MobileVaultStorage.swift in Sources */,
+				146169191BE6C45637043754 /* MobileWorkspace.swift in Sources */,
+				A9390B334DF03D7A513C3E08 /* MobileWorkspaceLaunch.swift in Sources */,
+				84B3E4732EECC2DC35C11FB0 /* PasswordStrength.swift in Sources */,
+				FE4E1FE01316A2F640C7FDB0 /* PrivateFileStorage.swift in Sources */,
+				2E81DF51F15E9AA1D87625B2 /* QMacsCoreBridge.swift in Sources */,
+				ACFB93E926BC9F0AD5497C68 /* QmacsMobileApp.swift in Sources */,
+				48CAF83E16A7C6D87DF2637C /* RqmodValidation.swift in Sources */,
+				B1AE1C4874142A9A405F0436 /* TOTP.swift in Sources */,
+				BB58F6EBCBB94305890E6FC6 /* VaultFile.swift in Sources */,
+				785F3114F311237CB1FB5E1D /* VaultLockDraft.swift in Sources */,
+				27DCE8FFE17F58969532796C /* VaultMFA.swift in Sources */,
+				75279D259587F77E44BB0DF9 /* VaultMetadata.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E3D6690D3C1BDAFAE4AAC4F8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				39C08EA5A5F0E024569D339C /* SyncSettingsUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E49A6A7E747F515C2B3CFB7B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				63F6AB1598ADD5C2537DFED4 /* GitHubVaultTests.swift in Sources */,
+				158EA8B07F432C2C937C8D85 /* StorageTests.swift in Sources */,
+				F21A9E283E3239395055268F /* UIStateTextFileTests.swift in Sources */,
+				51A016AE003C011078AF16E5 /* UIStateWorkspaceTests.swift in Sources */,
+				B58591CA3665A0929F6A58F6 /* VaultCodecTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		1E785BF90D916083E5B8F8C7 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 9B675207CB5AA4B701F8FACF /* QmacsMobile */;
+			targetProxy = CB7307E7E7C6F9E4EC98562A /* PBXContainerItemProxy */;
+		};
+		4445693129BF36F6A36FDBB6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 9B675207CB5AA4B701F8FACF /* QmacsMobile */;
+			targetProxy = 1EBB032A6F40976635B95402 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		065450CEFC7FD2C1CF606632 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/QmacsMobile.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 3;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"Frameworks\"",
+				);
+				INFOPLIST_FILE = Config/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.4.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.qgpl.qmacs.editor;
+				PRODUCT_MODULE_NAME = QmacsMobile;
+				PRODUCT_NAME = QmacsMobile;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		145F9D4EAFB1C6E75F3010D1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = org.qgpl.qmacs.editor.mobileuitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = QmacsMobile;
+			};
+			name = Release;
+		};
+		1CFEE30C0C9A21AF7EBE40EF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/QmacsMobile.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 3;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"Frameworks\"",
+				);
+				INFOPLIST_FILE = Config/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.4.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.qgpl.qmacs.editor;
+				PRODUCT_MODULE_NAME = QmacsMobile;
+				PRODUCT_NAME = QmacsMobile;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		25821AC4CF4D460304EAFB40 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 4JCG68HRT2;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		769FC78355D1686BE88DC678 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"Frameworks\"",
+				);
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = org.qgpl.qmacs.editor.mobiletests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/QmacsMobile.app/QmacsMobile";
+			};
+			name = Release;
+		};
+		CD82ABF34310CB17378593F1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = org.qgpl.qmacs.editor.mobileuitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = QmacsMobile;
+			};
+			name = Debug;
+		};
+		FACD7514AFA3921ECF0BC24D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 4JCG68HRT2;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		FF78AEF0A4B09DBBA51BC6DB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"Frameworks\"",
+				);
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = org.qgpl.qmacs.editor.mobiletests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/QmacsMobile.app/QmacsMobile";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		20CE7FD0652F1FA134DA307E /* Build configuration list for PBXNativeTarget "QmacsMobileUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CD82ABF34310CB17378593F1 /* Debug */,
+				145F9D4EAFB1C6E75F3010D1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		235B746AB77AE0B16076EFB3 /* Build configuration list for PBXProject "QmacsMobile" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				25821AC4CF4D460304EAFB40 /* Debug */,
+				FACD7514AFA3921ECF0BC24D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		3DE6D2A83C5C7A5408AEF1C3 /* Build configuration list for PBXNativeTarget "QmacsMobileTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FF78AEF0A4B09DBBA51BC6DB /* Debug */,
+				769FC78355D1686BE88DC678 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F08CDE568954902911839DFF /* Build configuration list for PBXNativeTarget "QmacsMobile" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				065450CEFC7FD2C1CF606632 /* Debug */,
+				1CFEE30C0C9A21AF7EBE40EF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = ECA154027949872C86084101 /* Project object */;
+}

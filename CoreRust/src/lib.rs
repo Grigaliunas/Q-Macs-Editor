@@ -8,13 +8,23 @@ use chacha20poly1305::{Key, XChaCha20Poly1305, XNonce};
 use rand_core::{OsRng, RngCore};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
-use zeroize::Zeroize;
+use zeroize::{Zeroize, Zeroizing};
 
-const CORE_VERSION: &str = "0.1.0";
+mod vault_image;
+
+const CORE_VERSION: &str = env!("CARGO_PKG_VERSION");
 const BUFFER_AAD: &[u8] = b"qmacs-buffer-v1";
 const PASSWORD_VERIFIER_AAD: &[u8] = b"qmacs-master-password-verifier-v1";
 const PASSWORD_VERIFIER_PAYLOAD: &[u8] = b"qmacs-master-password-verifier:v1";
 const MFA_SECRET_AAD: &[u8] = b"qmacs-mfa-secret-v1";
+const SYMMETRIC_ALGORITHM: &str = "XChaCha20-Poly1305";
+const KDF_ALGORITHM: &str = "Argon2id(m=64MiB,t=3,p=1)";
+const MAX_PAYLOAD_BYTES: usize = 16 * 1024 * 1024;
+const MAX_FFI_INPUT_BYTES: usize = 32 * 1024 * 1024;
+const MAX_PASSWORD_BYTES: usize = 4096;
+const MAX_SCRIPT_BYTES: usize = 256 * 1024;
+const MAX_TOKENS: usize = 65_536;
+const MAX_PARSE_DEPTH: usize = 128;
 
 #[derive(Serialize)]
 struct FfiResult {
@@ -24,6 +34,7 @@ struct FfiResult {
 }
 
 #[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct AlgorithmSuite {
     symmetric: String,
     kdf: String,
@@ -31,6 +42,7 @@ struct AlgorithmSuite {
 }
 
 #[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct EncryptionEnvelope {
     version: u8,
     algorithms: AlgorithmSuite,
@@ -108,13 +120,13 @@ pub extern "C" fn qmacs_core_crypto_manifest_json() -> *mut c_char {
             "core_version": CORE_VERSION,
             "symmetric": "XChaCha20-Poly1305",
             "kdf": "Argon2id, m=64 MiB, t=3, p=1",
-            "kem": "Hybrid X25519 + ML-KEM interface reserved",
+            "kem": "ML-KEM-1024 for v3 vault images",
             "signatures": "ML-DSA verification gate reserved",
-            "storage": "Encrypted file vault active; SQLCipher adapter pending",
+            "storage": "Fixed-size v3 images and legacy encrypted archives",
             "passwords": "Master password is never stored; Argon2id verifier and XChaCha20-Poly1305 vault rewrap active",
             "lisp_core": "Embedded Rust Lisp evaluator active",
             "rqmod": "RQmod syntax validator active",
-            "enforcement": "PQC-only sync/update policy modeled; production PQC provider pending",
+            "enforcement": "ML-KEM is required for v3 images. Legacy vaults use password encryption.",
             "production_ready": false
         })
         .to_string(),
@@ -207,11 +219,119 @@ pub extern "C" fn qmacs_core_validate_rqmod(source: *const c_char) -> *mut c_cha
     to_c_string(ffi_result(result))
 }
 
+// Length-aware UTF-8 entry points preserve embedded NUL in document text. The
+// legacy C-string exports remain available for existing clients, but new clients
+// must use these exports for every caller-controlled string.
 #[no_mangle]
-pub extern "C" fn qmacs_core_free_string(ptr: *mut c_char) {
+pub extern "C" fn qmacs_core_encrypt_buffer_utf8(
+    plaintext: *const u8,
+    plaintext_len: usize,
+    password: *const u8,
+    password_len: usize,
+) -> *mut c_char {
+    let result = read_utf8(plaintext, plaintext_len)
+        .and_then(|plain| read_utf8(password, password_len).map(|pass| (plain, pass)))
+        .and_then(|(plain, pass)| encrypt_buffer(plain.as_bytes(), &pass));
+    to_c_string(ffi_result(result))
+}
+
+#[no_mangle]
+pub extern "C" fn qmacs_core_decrypt_buffer_utf8(
+    envelope: *const u8,
+    envelope_len: usize,
+    password: *const u8,
+    password_len: usize,
+) -> *mut c_char {
+    let result = read_utf8(envelope, envelope_len)
+        .and_then(|value| read_utf8(password, password_len).map(|pass| (value, pass)))
+        .and_then(|(value, pass)| decrypt_buffer(&value, &pass));
+    to_c_string(ffi_result(result))
+}
+
+#[no_mangle]
+pub extern "C" fn qmacs_core_create_password_verifier_utf8(
+    password: *const u8,
+    password_len: usize,
+) -> *mut c_char {
+    let result = read_utf8(password, password_len).and_then(|pass| create_password_verifier(&pass));
+    to_c_string(ffi_result(result))
+}
+
+#[no_mangle]
+pub extern "C" fn qmacs_core_verify_password_utf8(
+    verifier: *const u8,
+    verifier_len: usize,
+    password: *const u8,
+    password_len: usize,
+) -> *mut c_char {
+    let result = read_utf8(verifier, verifier_len)
+        .and_then(|value| read_utf8(password, password_len).map(|pass| (value, pass)))
+        .and_then(|(value, pass)| verify_password(&value, &pass));
+    to_c_string(ffi_result(result))
+}
+
+#[no_mangle]
+pub extern "C" fn qmacs_core_encrypt_mfa_secret_utf8(
+    secret: *const u8,
+    secret_len: usize,
+    password: *const u8,
+    password_len: usize,
+) -> *mut c_char {
+    let result = read_utf8(secret, secret_len)
+        .and_then(|value| read_utf8(password, password_len).map(|pass| (value, pass)))
+        .and_then(|(value, pass)| encrypt_mfa_secret(&value, &pass));
+    to_c_string(ffi_result(result))
+}
+
+#[no_mangle]
+pub extern "C" fn qmacs_core_decrypt_mfa_secret_utf8(
+    envelope: *const u8,
+    envelope_len: usize,
+    password: *const u8,
+    password_len: usize,
+) -> *mut c_char {
+    let result = read_utf8(envelope, envelope_len)
+        .and_then(|value| read_utf8(password, password_len).map(|pass| (value, pass)))
+        .and_then(|(value, pass)| decrypt_mfa_secret(&value, &pass));
+    to_c_string(ffi_result(result))
+}
+
+#[no_mangle]
+pub extern "C" fn qmacs_core_eval_lisp_utf8(
+    script: *const u8,
+    script_len: usize,
+    context: *const u8,
+    context_len: usize,
+) -> *mut c_char {
+    let result = read_utf8(script, script_len)
+        .and_then(|value| read_utf8(context, context_len).map(|context| (value, context)))
+        .and_then(|(value, context)| eval_lisp(&value, &context));
+    to_c_string(ffi_result(result))
+}
+
+#[no_mangle]
+pub extern "C" fn qmacs_core_validate_rqmod_utf8(
+    source: *const u8,
+    source_len: usize,
+) -> *mut c_char {
+    let result = read_utf8(source, source_len).and_then(|value| validate_rqmod(&value));
+    to_c_string(ffi_result(result))
+}
+
+#[no_mangle]
+/// Release an owned JSON/result string allocated by this core.
+///
+/// # Safety
+/// `ptr` must be null or an unmodified pointer returned by a `qmacs_core_*`
+/// function. A nonnull allocation must be released exactly once and must not be
+/// read after this call. Pointers allocated by the caller are not accepted.
+pub unsafe extern "C" fn qmacs_core_free_string(ptr: *mut c_char) {
     if !ptr.is_null() {
         unsafe {
-            let _ = CString::from_raw(ptr);
+            // Decryption results can contain plaintext. Wipe the owned allocation
+            // before releasing it; the caller must only pass pointers from this ABI.
+            let mut bytes = CString::from_raw(ptr).into_bytes_with_nul();
+            bytes.zeroize();
         }
     }
 }
@@ -243,7 +363,12 @@ fn verify_password(verifier_json: &str, password: &str) -> Result<String, String
 }
 
 fn encrypt_mfa_secret(secret: &str, password: &str) -> Result<String, String> {
-    encrypt_payload(secret.as_bytes(), password, MFA_SECRET_AAD, "qmacs-mfa-secret-v1")
+    encrypt_payload(
+        secret.as_bytes(),
+        password,
+        MFA_SECRET_AAD,
+        "qmacs-mfa-secret-v1",
+    )
 }
 
 fn decrypt_mfa_secret(envelope_json: &str, password: &str) -> Result<String, String> {
@@ -256,8 +381,9 @@ fn encrypt_payload(
     aad: &[u8],
     aad_label: &str,
 ) -> Result<String, String> {
-    if password.is_empty() {
-        return Err("master password is required".to_string());
+    validate_password(password)?;
+    if plaintext.len() > MAX_PAYLOAD_BYTES {
+        return Err("payload exceeds the 16 MiB limit".to_string());
     }
 
     let mut salt = [0_u8; 16];
@@ -265,8 +391,8 @@ fn encrypt_payload(
     OsRng.fill_bytes(&mut salt);
     OsRng.fill_bytes(&mut nonce);
 
-    let mut key = derive_key(password, &salt)?;
-    let cipher = XChaCha20Poly1305::new(Key::from_slice(&key));
+    let key = Zeroizing::new(derive_key(password, &salt)?);
+    let cipher = XChaCha20Poly1305::new(Key::from_slice(key.as_ref()));
     let ciphertext = cipher
         .encrypt(
             XNonce::from_slice(&nonce),
@@ -277,13 +403,11 @@ fn encrypt_payload(
         )
         .map_err(|_| "encryption failed".to_string())?;
 
-    key.zeroize();
-
     let envelope = EncryptionEnvelope {
         version: 1,
         algorithms: AlgorithmSuite {
-            symmetric: "XChaCha20-Poly1305".to_string(),
-            kdf: "Argon2id(m=64MiB,t=3,p=1)".to_string(),
+            symmetric: SYMMETRIC_ALGORITHM.to_string(),
+            kdf: KDF_ALGORITHM.to_string(),
             aad: aad_label.to_string(),
         },
         salt: BASE64.encode(salt),
@@ -294,9 +418,14 @@ fn encrypt_payload(
     serde_json::to_string_pretty(&envelope).map_err(|error| error.to_string())
 }
 
-fn decrypt_payload(envelope_json: &str, password: &str, expected_aad: &[u8]) -> Result<String, String> {
-    if password.is_empty() {
-        return Err("master password is required".to_string());
+fn decrypt_payload(
+    envelope_json: &str,
+    password: &str,
+    expected_aad: &[u8],
+) -> Result<String, String> {
+    validate_password(password)?;
+    if envelope_json.len() > MAX_FFI_INPUT_BYTES {
+        return Err("envelope exceeds the size limit".to_string());
     }
 
     let envelope: EncryptionEnvelope =
@@ -304,19 +433,35 @@ fn decrypt_payload(envelope_json: &str, password: &str, expected_aad: &[u8]) -> 
     if envelope.version != 1 {
         return Err("unsupported envelope version".to_string());
     }
+    if envelope.algorithms.symmetric != SYMMETRIC_ALGORITHM
+        || envelope.algorithms.kdf != KDF_ALGORITHM
+        || envelope.algorithms.aad.as_bytes() != expected_aad
+    {
+        return Err("unsupported or mismatched envelope algorithms".to_string());
+    }
 
-    let salt = BASE64.decode(envelope.salt).map_err(|error| error.to_string())?;
-    let nonce = BASE64.decode(envelope.nonce).map_err(|error| error.to_string())?;
+    let salt = BASE64
+        .decode(envelope.salt)
+        .map_err(|error| error.to_string())?;
+    let nonce = BASE64
+        .decode(envelope.nonce)
+        .map_err(|error| error.to_string())?;
     let ciphertext = BASE64
         .decode(envelope.ciphertext)
         .map_err(|error| error.to_string())?;
 
+    if salt.len() != 16 {
+        return Err("invalid salt length".to_string());
+    }
     if nonce.len() != 24 {
         return Err("invalid nonce length".to_string());
     }
+    if ciphertext.len() < 16 || ciphertext.len() > MAX_PAYLOAD_BYTES + 16 {
+        return Err("invalid ciphertext length".to_string());
+    }
 
-    let mut key = derive_key(password, &salt)?;
-    let cipher = XChaCha20Poly1305::new(Key::from_slice(&key));
+    let key = Zeroizing::new(derive_key(password, &salt)?);
+    let cipher = XChaCha20Poly1305::new(Key::from_slice(key.as_ref()));
     let plaintext = cipher
         .decrypt(
             XNonce::from_slice(&nonce),
@@ -327,22 +472,36 @@ fn decrypt_payload(envelope_json: &str, password: &str, expected_aad: &[u8]) -> 
         )
         .map_err(|_| "decryption failed".to_string())?;
 
-    key.zeroize();
-
     String::from_utf8(plaintext).map_err(|error| error.to_string())
+}
+
+fn validate_password(password: &str) -> Result<(), String> {
+    if password.is_empty() {
+        return Err("master password is required".to_string());
+    }
+    if password.contains('\0') {
+        return Err("password must not contain NUL characters".to_string());
+    }
+    if password.len() > MAX_PASSWORD_BYTES {
+        return Err("password exceeds the 4096-byte limit".to_string());
+    }
+    Ok(())
 }
 
 fn derive_key(password: &str, salt: &[u8]) -> Result<[u8; 32], String> {
     let params = Params::new(64 * 1024, 3, 1, Some(32)).map_err(|error| error.to_string())?;
     let argon2 = Argon2::new(Algorithm::Argon2id, Version::V0x13, params);
-    let mut key = [0_u8; 32];
+    let mut key = Zeroizing::new([0_u8; 32]);
     argon2
-        .hash_password_into(password.as_bytes(), salt, &mut key)
+        .hash_password_into(password.as_bytes(), salt, key.as_mut())
         .map_err(|error| error.to_string())?;
-    Ok(key)
+    Ok(*key)
 }
 
 fn eval_lisp(source: &str, context_json: &str) -> Result<String, String> {
+    if source.len() > MAX_SCRIPT_BYTES || context_json.len() > MAX_PAYLOAD_BYTES {
+        return Err("Lisp input exceeds the size limit".to_string());
+    }
     let context: LispContext =
         serde_json::from_str(context_json).map_err(|error| format!("context: {error}"))?;
     let tokens = tokenize(source)?;
@@ -353,14 +512,40 @@ fn eval_lisp(source: &str, context_json: &str) -> Result<String, String> {
     eval_expr(&expr, &context).map(|value| value.render())
 }
 
+#[derive(Debug, PartialEq)]
+enum RqToken {
+    Word(String),
+    StringLiteral(String),
+    Symbol(char),
+}
+
 fn validate_rqmod(source: &str) -> Result<String, String> {
-    let audit_name = extract_quoted_after(source, "audit");
+    if source.len() > MAX_SCRIPT_BYTES {
+        return Err("RQmod input exceeds the size limit".to_string());
+    }
+    let tokens = tokenize_rqmod(source)?;
+    let audit_name = match tokens.as_slice() {
+        [RqToken::Word(keyword), RqToken::StringLiteral(name), RqToken::Symbol('{'), ..]
+            if keyword == "audit" && !name.trim().is_empty() =>
+        {
+            Some(name.clone())
+        }
+        _ => None,
+    };
+    let has_word = |needle: &str| {
+        tokens
+            .iter()
+            .any(|token| matches!(token, RqToken::Word(word) if word == needle))
+    };
+    let targets = rq_has_declaration(&tokens, &["targets", "=", "["]);
+    let layers = rq_has_declaration(&tokens, &["layers", "{"]);
+    let score = rq_has_declaration(&tokens, &["score", "qars_ni", "{"]);
     let mut sections = Vec::new();
     let mut outputs = Vec::new();
     let mut artifacts = vec!["resilq-ir.json".to_string()];
     let mut warnings = Vec::new();
 
-    let section_specs = [
+    for (needle, label) in [
         ("targets", "targets"),
         ("layers", "layers"),
         ("transit", "layer:transit"),
@@ -372,102 +557,208 @@ fn validate_rqmod(source: &str) -> Result<String, String> {
         ("backend", "backend"),
         ("quantum", "backend:quantum"),
         ("output", "output"),
-    ];
-
-    for (needle, label) in section_specs {
-        if contains_word(source, needle) {
+    ] {
+        if has_word(needle) {
             sections.push(label.to_string());
         }
     }
-
     for format in ["json", "cbom", "pdf", "qasm", "qasm2"] {
-        if contains_word(source, format) {
+        if has_word(format) {
             outputs.push(format.to_string());
         }
     }
-
-    if contains_word(source, "targets") {
+    if targets {
         artifacts.push("audit-job.json".to_string());
     }
-    if contains_word(source, "qars_ni") || contains_word(source, "score") {
+    if score {
         artifacts.push("qars-input.json".to_string());
     }
-    if contains_word(source, "cbom") {
+    if has_word("cbom") {
         artifacts.push("cbom.json".to_string());
     }
-    if contains_word(source, "qasm") || contains_word(source, "qasm2") {
+    if has_word("qasm") || has_word("qasm2") {
         artifacts.push("spinq.qasm".to_string());
     }
-    if contains_word(source, "output") || contains_word(source, "backend") {
+    if has_word("output") || has_word("backend") {
         artifacts.push("manifest.json".to_string());
     }
 
     if audit_name.is_none() {
-        warnings.push("missing `audit \"name\"` block".to_string());
+        warnings.push("missing `audit \"name\" { ... }` block".to_string());
     }
-    if !contains_word(source, "targets") {
-        warnings.push("missing `targets = [...]` declaration".to_string());
+    if !targets {
+        warnings.push("missing top-level `targets = [...]` declaration".to_string());
     }
-    if !contains_word(source, "layers") {
-        warnings.push("missing `layers { transit/use/rest }` block".to_string());
+    if !layers {
+        warnings.push("missing top-level `layers { ... }` block".to_string());
     }
-    if !contains_word(source, "score") || !contains_word(source, "qars_ni") {
-        warnings.push("missing `score qars_ni` block".to_string());
+    if !score {
+        warnings.push("missing top-level `score qars_ni { ... }` block".to_string());
     }
-    if !contains_word(source, "output") {
+    if !has_word("output") {
         warnings.push("optional `output { formats = [...] }` block not declared".to_string());
     }
 
-    let balance = brace_balance(source);
-    if balance > 0 {
-        warnings.push(format!("unclosed block: {balance} unmatched opening brace(s)"));
-    } else if balance < 0 {
-        warnings.push(format!(
-            "unexpected closing block: {} unmatched closing brace(s)",
-            balance.abs()
-        ));
+    let mut stack = Vec::new();
+    let mut balanced = true;
+    for (index, token) in tokens.iter().enumerate() {
+        if let RqToken::Symbol(symbol) = token {
+            match symbol {
+                '{' | '[' | '(' => {
+                    stack.push(*symbol);
+                    if stack.len() > MAX_PARSE_DEPTH {
+                        return Err("RQmod nesting exceeds the depth limit".to_string());
+                    }
+                }
+                '}' | ']' | ')' => {
+                    let expected = match symbol {
+                        '}' => '{',
+                        ']' => '[',
+                        _ => '(',
+                    };
+                    if stack.pop() != Some(expected) {
+                        balanced = false;
+                        break;
+                    }
+                    if stack.is_empty() && index + 1 != tokens.len() {
+                        balanced = false;
+                        warnings.push("content outside the audit block".to_string());
+                        break;
+                    }
+                }
+                _ => (),
+            }
+        }
     }
-
-    let valid = audit_name.is_some()
-        && contains_word(source, "targets")
-        && contains_word(source, "layers")
-        && contains_word(source, "score")
-        && contains_word(source, "qars_ni")
-        && balance == 0;
-
-    let validation = RqmodValidation {
+    balanced &= stack.is_empty();
+    if !balanced {
+        warnings.push("unbalanced or out-of-order delimiters".to_string());
+    }
+    let valid = audit_name.is_some() && targets && layers && score && balanced;
+    serde_json::to_string_pretty(&RqmodValidation {
         valid,
         audit_name,
         sections,
         outputs,
         artifacts,
         warnings,
-    };
-
-    serde_json::to_string_pretty(&validation).map_err(|error| error.to_string())
-}
-
-fn contains_word(source: &str, needle: &str) -> bool {
-    source
-        .split(|ch: char| !(ch.is_alphanumeric() || ch == '_'))
-        .any(|token| token == needle)
-}
-
-fn extract_quoted_after(source: &str, keyword: &str) -> Option<String> {
-    let index = source.find(keyword)?;
-    let tail = &source[index + keyword.len()..];
-    let start = tail.find('"')? + 1;
-    let rest = &tail[start..];
-    let end = rest.find('"')?;
-    Some(rest[..end].to_string())
-}
-
-fn brace_balance(source: &str) -> i32 {
-    source.chars().fold(0, |balance, ch| match ch {
-        '{' => balance + 1,
-        '}' => balance - 1,
-        _ => balance,
     })
+    .map_err(|error| error.to_string())
+}
+
+fn rq_has_declaration(tokens: &[RqToken], pattern: &[&str]) -> bool {
+    let mut depth = 0_i32;
+    for (index, token) in tokens.iter().enumerate() {
+        if depth == 1
+            && tokens
+                .get(index..index + pattern.len())
+                .is_some_and(|candidate| {
+                    candidate
+                        .iter()
+                        .zip(pattern)
+                        .all(|(token, expected)| match token {
+                            RqToken::Word(word) => word == expected,
+                            RqToken::Symbol(symbol) => {
+                                expected.len() == 1 && expected.starts_with(*symbol)
+                            }
+                            RqToken::StringLiteral(_) => false,
+                        })
+                })
+        {
+            return true;
+        }
+        if matches!(token, RqToken::Symbol('{')) {
+            depth += 1;
+        }
+        if matches!(token, RqToken::Symbol('}')) {
+            depth -= 1;
+        }
+    }
+    false
+}
+
+fn tokenize_rqmod(source: &str) -> Result<Vec<RqToken>, String> {
+    let mut tokens = Vec::new();
+    let mut chars = source.chars().peekable();
+    while let Some(ch) = chars.next() {
+        match ch {
+            ch if ch.is_whitespace() => (),
+            '#' => {
+                for ch in chars.by_ref() {
+                    if ch == '\n' {
+                        break;
+                    }
+                }
+            }
+            '/' if chars.peek() == Some(&'/') => {
+                chars.next();
+                for ch in chars.by_ref() {
+                    if ch == '\n' {
+                        break;
+                    }
+                }
+            }
+            '/' if chars.peek() == Some(&'*') => {
+                chars.next();
+                let mut closed = false;
+                while let Some(ch) = chars.next() {
+                    if ch == '*' && chars.peek() == Some(&'/') {
+                        chars.next();
+                        closed = true;
+                        break;
+                    }
+                }
+                if !closed {
+                    return Err("unterminated RQmod comment".to_string());
+                }
+            }
+            '"' => {
+                let mut value = String::new();
+                let mut closed = false;
+                while let Some(ch) = chars.next() {
+                    match ch {
+                        '"' => {
+                            closed = true;
+                            break;
+                        }
+                        '\\' => {
+                            let escaped = chars
+                                .next()
+                                .ok_or_else(|| "unterminated RQmod escape".to_string())?;
+                            value.push(match escaped {
+                                'n' => '\n',
+                                'r' => '\r',
+                                't' => '\t',
+                                '"' | '\\' => escaped,
+                                _ => return Err("unsupported RQmod escape".to_string()),
+                            });
+                        }
+                        _ => value.push(ch),
+                    }
+                }
+                if !closed {
+                    return Err("unterminated RQmod string".to_string());
+                }
+                tokens.push(RqToken::StringLiteral(value));
+            }
+            ch if ch.is_alphanumeric() || matches!(ch, '_' | '-' | '.') => {
+                let mut word = ch.to_string();
+                while chars
+                    .peek()
+                    .is_some_and(|ch| ch.is_alphanumeric() || matches!(ch, '_' | '-' | '.'))
+                {
+                    word.push(chars.next().expect("peeked a character"));
+                }
+                tokens.push(RqToken::Word(word));
+            }
+            '\0' => return Err("RQmod source contains NUL".to_string()),
+            other => tokens.push(RqToken::Symbol(other)),
+        }
+        if tokens.len() > MAX_TOKENS {
+            return Err("too many RQmod tokens".to_string());
+        }
+    }
+    Ok(tokens)
 }
 
 fn eval_expr(expr: &Expr, context: &LispContext) -> Result<LispValue, String> {
@@ -479,6 +770,16 @@ fn eval_expr(expr: &Expr, context: &LispContext) -> Result<LispValue, String> {
             let Some(Expr::Atom(symbol)) = items.first() else {
                 return Err("list must start with a symbol".to_string());
             };
+            if matches!(
+                symbol.as_str(),
+                "count-buffers" | "list-titles" | "word-count" | "crypto-status"
+            ) && items.len() != 1
+            {
+                return Err(format!("{symbol} expects no arguments"));
+            }
+            if symbol == "find-tag" && items.len() != 2 {
+                return Err("find-tag expects one string argument".to_string());
+            }
 
             match symbol.as_str() {
                 "+" | "-" | "*" | "/" => eval_arithmetic(symbol, &items[1..], context),
@@ -510,7 +811,7 @@ fn eval_expr(expr: &Expr, context: &LispContext) -> Result<LispValue, String> {
                     ))
                 }
                 "crypto-status" => Ok(LispValue::String(
-                    "Argon2id + XChaCha20-Poly1305 active; PQC provider gates reserved".to_string(),
+                    "Argon2id + XChaCha20-Poly1305, ML-KEM-1024 for v3 images".to_string(),
                 )),
                 other => Err(format!("unknown function `{other}`")),
             }
@@ -550,6 +851,9 @@ fn eval_arithmetic(
         _ => unreachable!(),
     };
 
+    if !value.is_finite() {
+        return Err("arithmetic result must be finite".to_string());
+    }
     Ok(LispValue::Number(value))
 }
 
@@ -574,22 +878,38 @@ fn tokenize(source: &str) -> Result<Vec<String>, String> {
             '"' => {
                 flush_token(&mut current, &mut tokens);
                 let mut value = String::new();
+                let mut closed = false;
                 while let Some(next) = chars.next() {
                     match next {
-                        '"' => break,
+                        '"' => {
+                            closed = true;
+                            break;
+                        }
                         '\\' => {
                             let escaped = chars
                                 .next()
                                 .ok_or_else(|| "unterminated string escape".to_string())?;
-                            value.push(escaped);
+                            value.push(match escaped {
+                                'n' => '\n',
+                                'r' => '\r',
+                                't' => '\t',
+                                '"' | '\\' => escaped,
+                                _ => return Err("unsupported string escape".to_string()),
+                            });
                         }
                         _ => value.push(next),
                     }
+                }
+                if !closed {
+                    return Err("unterminated string".to_string());
                 }
                 tokens.push(format!("\"{value}\""));
             }
             ch if ch.is_whitespace() => flush_token(&mut current, &mut tokens),
             _ => current.push(ch),
+        }
+        if tokens.len() > MAX_TOKENS {
+            return Err("too many Lisp tokens".to_string());
         }
     }
 
@@ -604,6 +924,17 @@ fn flush_token(current: &mut String, tokens: &mut Vec<String>) {
 }
 
 fn parse_expr(tokens: &[String], index: usize) -> Result<(Expr, usize), String> {
+    parse_expr_at_depth(tokens, index, 0)
+}
+
+fn parse_expr_at_depth(
+    tokens: &[String],
+    index: usize,
+    depth: usize,
+) -> Result<(Expr, usize), String> {
+    if depth > MAX_PARSE_DEPTH {
+        return Err("Lisp nesting exceeds the depth limit".to_string());
+    }
     let Some(token) = tokens.get(index) else {
         return Err("unexpected end of input".to_string());
     };
@@ -615,7 +946,7 @@ fn parse_expr(tokens: &[String], index: usize) -> Result<(Expr, usize), String> 
             if next == ")" {
                 return Ok((Expr::List(items), cursor + 1));
             }
-            let (expr, next_cursor) = parse_expr(tokens, cursor)?;
+            let (expr, next_cursor) = parse_expr_at_depth(tokens, cursor, depth + 1)?;
             items.push(expr);
             cursor = next_cursor;
         }
@@ -623,27 +954,51 @@ fn parse_expr(tokens: &[String], index: usize) -> Result<(Expr, usize), String> 
     } else if token == ")" {
         Err("unexpected closing paren".to_string())
     } else if token.starts_with('"') && token.ends_with('"') {
-        Ok((Expr::Str(token.trim_matches('"').to_string()), index + 1))
+        Ok((Expr::Str(token[1..token.len() - 1].to_string()), index + 1))
     } else if let Ok(value) = token.parse::<f64>() {
+        if !value.is_finite() {
+            return Err("numbers must be finite".to_string());
+        }
         Ok((Expr::Num(value), index + 1))
     } else {
         Ok((Expr::Atom(token.clone()), index + 1))
     }
 }
 
-fn read_cstr(ptr: *const c_char) -> Result<String, String> {
+fn read_cstr(ptr: *const c_char) -> Result<Zeroizing<String>, String> {
     if ptr.is_null() {
         return Err("null pointer".to_string());
     }
 
     let cstr = unsafe { CStr::from_ptr(ptr) };
+    if cstr.to_bytes().len() > MAX_FFI_INPUT_BYTES {
+        return Err("FFI input exceeds the size limit".to_string());
+    }
     cstr.to_str()
-        .map(|value| value.to_string())
+        .map(|value| Zeroizing::new(value.to_string()))
+        .map_err(|error| error.to_string())
+}
+
+fn read_utf8(ptr: *const u8, len: usize) -> Result<Zeroizing<String>, String> {
+    if len > MAX_FFI_INPUT_BYTES {
+        return Err("FFI input exceeds the size limit".to_string());
+    }
+    if len == 0 {
+        return Ok(Zeroizing::new(String::new()));
+    }
+    if ptr.is_null() {
+        return Err("null pointer for nonempty UTF-8 input".to_string());
+    }
+    // The ABI requires a valid allocation containing at least len bytes. It is
+    // borrowed only for this call, then copied into an owned, zeroizing string.
+    let bytes = unsafe { std::slice::from_raw_parts(ptr, len) };
+    std::str::from_utf8(bytes)
+        .map(|value| Zeroizing::new(value.to_string()))
         .map_err(|error| error.to_string())
 }
 
 fn ffi_result(result: Result<String, String>) -> String {
-    let payload = match result {
+    let mut payload = match result {
         Ok(value) => FfiResult {
             ok: true,
             value: Some(value),
@@ -656,12 +1011,16 @@ fn ffi_result(result: Result<String, String>) -> String {
         },
     };
 
-    serde_json::to_string(&payload).unwrap_or_else(|error| {
+    let serialized = serde_json::to_string(&payload).unwrap_or_else(|error| {
         format!(
             "{{\"ok\":false,\"value\":null,\"error\":\"failed to serialize result: {}\"}}",
             error
         )
-    })
+    });
+    if let Some(value) = payload.value.as_mut() {
+        value.zeroize();
+    }
+    serialized
 }
 
 fn to_c_string(value: String) -> *mut c_char {
@@ -677,6 +1036,16 @@ fn to_c_string(value: String) -> *mut c_char {
 mod tests {
     use super::*;
 
+    fn decode_ffi(pointer: *mut c_char) -> serde_json::Value {
+        assert!(!pointer.is_null());
+        let result = unsafe { CStr::from_ptr(pointer) }
+            .to_str()
+            .unwrap()
+            .to_string();
+        unsafe { qmacs_core_free_string(pointer) };
+        serde_json::from_str(&result).unwrap()
+    }
+
     #[test]
     fn encrypts_and_decrypts_buffer() {
         let envelope = encrypt_buffer(b"quantum-safe notes", "correct horse").unwrap();
@@ -688,7 +1057,10 @@ mod tests {
     fn verifies_master_password_without_storing_it() {
         let verifier = create_password_verifier("correct horse").unwrap();
         assert!(!verifier.contains("correct horse"));
-        assert_eq!(verify_password(&verifier, "correct horse").unwrap(), "verified");
+        assert_eq!(
+            verify_password(&verifier, "correct horse").unwrap(),
+            "verified"
+        );
         assert!(verify_password(&verifier, "wrong horse").is_err());
     }
 
@@ -701,6 +1073,109 @@ mod tests {
             "JBSWY3DPEHPK3PXP"
         );
         assert!(decrypt_buffer(&envelope, "correct horse").is_err());
+    }
+
+    #[test]
+    fn utf8_ffi_preserves_embedded_nul_in_document_text() {
+        let plaintext = b"before\0after";
+        let password = b"test-passphrase";
+        let encrypted = decode_ffi(qmacs_core_encrypt_buffer_utf8(
+            plaintext.as_ptr(),
+            plaintext.len(),
+            password.as_ptr(),
+            password.len(),
+        ));
+        assert_eq!(encrypted["ok"], true);
+        let envelope = encrypted["value"].as_str().unwrap();
+        let decrypted = decode_ffi(qmacs_core_decrypt_buffer_utf8(
+            envelope.as_ptr(),
+            envelope.len(),
+            password.as_ptr(),
+            password.len(),
+        ));
+        assert_eq!(decrypted["value"], "before\0after");
+    }
+
+    #[test]
+    fn rejects_nul_passwords_and_invalid_ffi_inputs() {
+        assert!(create_password_verifier("x\0long-but-ignored-suffix").is_err());
+        assert!(validate_password(&"x".repeat(MAX_PASSWORD_BYTES + 1)).is_err());
+        let invalid_utf8 = [0xff];
+        assert_eq!(
+            decode_ffi(qmacs_core_validate_rqmod_utf8(invalid_utf8.as_ptr(), 1))["ok"],
+            false
+        );
+        assert!(read_utf8(std::ptr::null(), 0).is_ok());
+        assert!(read_utf8(std::ptr::null(), 1).is_err());
+        assert!(read_utf8(std::ptr::null(), MAX_FFI_INPUT_BYTES + 1).is_err());
+    }
+
+    #[test]
+    fn rejects_unsupported_crypto_metadata_and_invalid_lengths() {
+        let envelope = encrypt_buffer(b"payload", "test-passphrase").unwrap();
+        let original: serde_json::Value = serde_json::from_str(&envelope).unwrap();
+        for field in ["symmetric", "kdf", "aad"] {
+            let mut changed = original.clone();
+            changed["algorithms"][field] = json!("unsupported");
+            assert!(decrypt_buffer(&changed.to_string(), "test-passphrase").is_err());
+        }
+        for (field, bytes) in [
+            ("salt", vec![0_u8; 8]),
+            ("nonce", vec![0_u8; 12]),
+            ("ciphertext", vec![0_u8; 15]),
+        ] {
+            let mut changed = original.clone();
+            changed[field] = json!(BASE64.encode(bytes));
+            assert!(decrypt_buffer(&changed.to_string(), "test-passphrase").is_err());
+        }
+        let mut changed = original.clone();
+        changed["version"] = json!(2);
+        assert!(decrypt_buffer(&changed.to_string(), "test-passphrase").is_err());
+        changed = original;
+        changed["unexpected"] = json!(true);
+        assert!(decrypt_buffer(&changed.to_string(), "test-passphrase").is_err());
+    }
+
+    #[test]
+    fn rejects_malformed_or_excessively_nested_lisp() {
+        let context = r#"{"buffers":[]}"#;
+        for source in [
+            "\"unterminated",
+            "(count-buffers 1)",
+            "(find-tag \"x\" \"extra\")",
+            "NaN",
+            "(* 1e308 1e308)",
+        ] {
+            assert!(
+                eval_lisp(source, context).is_err(),
+                "unexpectedly accepted: {source}"
+            );
+        }
+        assert_eq!(eval_lisp(r#""\"quoted\"""#, context).unwrap(), "\"quoted\"");
+        let nested = format!(
+            "{}1{}",
+            "(".repeat(MAX_PARSE_DEPTH + 2),
+            ")".repeat(MAX_PARSE_DEPTH + 2)
+        );
+        assert!(eval_lisp(&nested, context).is_err());
+        assert!(eval_lisp(&"x".repeat(MAX_SCRIPT_BYTES + 1), context).is_err());
+    }
+
+    #[test]
+    fn rqmod_ignores_comments_and_strings_and_rejects_bad_delimiters() {
+        for source in [
+            r#"audit "name" { note = "targets layers score qars_ni" }"#,
+            "audit \"name\" { /* targets layers score qars_ni */ }",
+            r#"audit "name" }{ targets=[] layers{} score qars_ni{}"#,
+            r#"audit "name" { targets=[] layers{} score qars_ni{} } trailing"#,
+            r#"audit "name" { targets=[) layers{} score qars_ni{} }"#,
+        ] {
+            let result: serde_json::Value =
+                serde_json::from_str(&validate_rqmod(source).unwrap()).unwrap();
+            assert_eq!(result["valid"], false, "unexpectedly accepted: {source}");
+        }
+        assert!(validate_rqmod("audit \"unterminated").is_err());
+        assert!(validate_rqmod("/* unterminated").is_err());
     }
 
     #[test]

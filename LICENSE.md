@@ -1,4 +1,4 @@
-Q-Macs Editor is distributed under the Quantum General Public License (QGPL) version 3.0.
+Qmacs Editor is distributed under the Quantum General Public License (QGPL) version 3.0.
 
 Canonical license source:
 

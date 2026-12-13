@@ -1,11 +1,31 @@
 import AppKit
+import CryptoKit
 import Foundation
+import UniformTypeIdentifiers
+
+enum BufferFileError: LocalizedError {
+    case fileChangedOnDisk(String)
+    case unsupportedEncoding(String)
+    case invalidSaveDestination(String)
+
+    var errorDescription: String? {
+        switch self {
+        case .fileChangedOnDisk(let path):
+            "The file changed on disk: \(path). Reopen it or use Save As to preserve both versions."
+        case .unsupportedEncoding(let path):
+            "The file is not valid UTF-8 or BOM-marked Unicode text: \(path)."
+        case .invalidSaveDestination(let message):
+            message
+        }
+    }
+}
 
 enum BufferFileService {
     struct SaveSelection {
         var url: URL
         var kind: BufferKind
         var fileExtension: String
+        var targetDiskSignature: String?
     }
 
     private struct SaveFormat {
@@ -15,6 +35,49 @@ enum BufferFileService {
 
         var menuTitle: String {
             "\(title) .\(fileExtension)"
+        }
+    }
+
+    // Normalize before NSSavePanel validates the destination or asks to replace it.
+    @MainActor
+    private final class SavePanelController: NSObject, NSOpenSavePanelDelegate {
+        weak var panel: NSSavePanel?
+        var fileExtension: String
+
+        init(panel: NSSavePanel, fileExtension: String) {
+            self.panel = panel
+            self.fileExtension = fileExtension
+        }
+
+        func panel(_ sender: Any, userEnteredFilename filename: String, confirmed okFlag: Bool) -> String? {
+            BufferFileService.urlWithRequiredExtension(URL(fileURLWithPath: filename), fileExtension: fileExtension)
+                .lastPathComponent
+        }
+
+        func panel(_ sender: Any, validate url: URL) throws {
+            let normalized = BufferFileService.urlWithRequiredExtension(url, fileExtension: fileExtension)
+            guard normalized.lastPathComponent == url.lastPathComponent else {
+                // Some panel implementations can ignore filename customization. Keep the panel
+                // open so native replacement validation and the sandbox grant cover the final URL.
+                panel?.nameFieldStringValue = normalized.lastPathComponent
+                throw BufferFileError.invalidSaveDestination(
+                    "The selected format requires .\(fileExtension). The file name has been changed to \(normalized.lastPathComponent). Review it and click Save again."
+                )
+            }
+        }
+
+        @objc func changeFormat(_ sender: NSPopUpButton) {
+            guard let selected = sender.selectedItem?.representedObject as? String, let panel else { return }
+            fileExtension = selected
+            applyFormat()
+            panel.nameFieldStringValue = BufferFileService.urlWithRequiredExtension(
+                URL(fileURLWithPath: panel.nameFieldStringValue), fileExtension: selected
+            ).lastPathComponent
+        }
+
+        func applyFormat() {
+            panel?.allowedContentTypes = [UTType(filenameExtension: fileExtension) ?? .data]
+            panel?.allowsOtherFileTypes = false
         }
     }
 
@@ -50,16 +113,23 @@ enum BufferFileService {
         panel.canCreateDirectories = true
         panel.canSelectHiddenExtension = true
         panel.isExtensionHidden = false
-        panel.nameFieldStringValue = nameWithoutExtension(suggestedName)
         panel.directoryURL = directoryURL
 
         let defaultFormat = saveFormat(for: URL(fileURLWithPath: suggestedName).pathExtension, fallbackKind: kind)
+        panel.nameFieldStringValue = urlWithRequiredExtension(
+            URL(fileURLWithPath: suggestedName), fileExtension: defaultFormat.fileExtension
+        ).lastPathComponent
+        let controller = SavePanelController(panel: panel, fileExtension: defaultFormat.fileExtension)
+        panel.delegate = controller
+        controller.applyFormat()
         let popup = NSPopUpButton(frame: .zero, pullsDown: false)
         for format in saveFormats {
             popup.addItem(withTitle: format.menuTitle)
             popup.lastItem?.representedObject = format.fileExtension
         }
         popup.selectItem(withTitle: defaultFormat.menuTitle)
+        popup.target = controller
+        popup.action = #selector(SavePanelController.changeFormat(_:))
 
         let label = NSTextField(labelWithString: "File Format:")
         let accessory = NSStackView(views: [label, popup])
@@ -68,44 +138,128 @@ enum BufferFileService {
         accessory.alignment = .centerY
         panel.accessoryView = accessory
 
-        guard panel.runModal() == .OK, let url = panel.url else {
+        guard panel.runModal() == .OK else { return nil }
+        guard let url = panel.url else {
+            NSAlert(error: BufferFileError.invalidSaveDestination("The save dialog did not return a destination. Please try Save As again.")).runModal()
             return nil
         }
-        let selectedExtension = popup.selectedItem?.representedObject as? String ?? defaultFormat.fileExtension
-        let typedExtension = url.pathExtension.lowercased()
-        let finalExtension = typedExtension.isEmpty ? selectedExtension : typedExtension
-        let finalURL = typedExtension.isEmpty ? url.appendingPathExtension(finalExtension) : url
+        // Never change panel.url after confirmation: its replace prompt must refer to this exact URL.
+        let finalExtension = url.pathExtension.lowercased()
+        guard finalExtension == controller.fileExtension else {
+            NSAlert(error: BufferFileError.invalidSaveDestination("The save dialog did not confirm the selected .\(controller.fileExtension) format. Please try Save As again.")).runModal()
+            return nil
+        }
         return SaveSelection(
-            url: finalURL,
-            kind: BufferKind.inferred(fromFileExtension: finalExtension),
-            fileExtension: finalExtension
+            url: url,
+            kind: saveFormats.first(where: { $0.fileExtension == finalExtension })?.kind
+                ?? BufferKind.inferred(fromFileExtension: finalExtension),
+            fileExtension: finalExtension,
+            targetDiskSignature: try? diskSignature(at: url)
         )
     }
 
     static func readBuffer(from url: URL) throws -> EditorBuffer {
+        let hasScope = url.startAccessingSecurityScopedResource()
+        defer { if hasScope { url.stopAccessingSecurityScopedResource() } }
         let data = try Data(contentsOf: url)
-        guard let body = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .utf16) else {
-            throw NSError(
-                domain: NSCocoaErrorDomain,
-                code: NSFileReadInapplicableStringEncodingError,
-                userInfo: [NSFilePathErrorKey: url.path]
-            )
-        }
+        let decoded = try decodeText(data, path: url.path)
 
         let fileExtension = url.pathExtension.lowercased()
         let kind = BufferKind.inferred(fromFileExtension: fileExtension)
         return EditorBuffer(
             title: url.lastPathComponent,
-            body: body,
+            body: decoded.text,
             kind: kind,
             location: .file,
             tags: tags(for: fileExtension),
-            sourcePath: url.path
+            sourcePath: canonicalFileIdentity(for: url),
+            diskSignature: signature(of: data),
+            fileEncoding: decoded.encoding,
+            hasByteOrderMark: decoded.hasByteOrderMark,
+            sourceBookmark: try? makeSecurityScopedBookmark(for: url)
         )
     }
 
-    static func write(_ buffer: EditorBuffer, to url: URL) throws {
-        try buffer.body.write(to: url, atomically: true, encoding: .utf8)
+    @discardableResult
+    static func write(_ buffer: EditorBuffer, to url: URL, replacingDiskSignature: String? = nil) throws -> String {
+        let scopedURL = buffer.sourceBookmark.flatMap { try? resolveSecurityScopedBookmark($0).url }
+        let sourceScope = scopedURL?.startAccessingSecurityScopedResource() ?? false
+        let targetScope = url.startAccessingSecurityScopedResource()
+        defer {
+            if sourceScope { scopedURL?.stopAccessingSecurityScopedResource() }
+            if targetScope { url.stopAccessingSecurityScopedResource() }
+        }
+
+        let isOriginalFile = buffer.sourcePath.map {
+            canonicalFileIdentity(for: URL(fileURLWithPath: $0)) == canonicalFileIdentity(for: url)
+        } ?? false
+        let expected = replacingDiskSignature ?? (isOriginalFile ? buffer.diskSignature : nil)
+        let current = try diskSignature(at: url)
+        guard current == expected else {
+            throw BufferFileError.fileChangedOnDisk(url.path)
+        }
+        let data = try encodeText(buffer.body, encoding: buffer.fileEncoding, hasByteOrderMark: buffer.hasByteOrderMark)
+        try data.write(to: url, options: .atomic)
+        return signature(of: data)
+    }
+
+    static func canonicalFileIdentity(for url: URL) -> String {
+        url.standardizedFileURL.resolvingSymlinksInPath().path
+    }
+
+    static func diskSignature(at url: URL) throws -> String? {
+        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+        return signature(of: try Data(contentsOf: url))
+    }
+
+    static func makeSecurityScopedBookmark(for url: URL, readOnly: Bool = false) throws -> Data {
+        var options: URL.BookmarkCreationOptions = [.withSecurityScope]
+        if readOnly { options.insert(.securityScopeAllowOnlyReadAccess) }
+        return try url.bookmarkData(options: options, includingResourceValuesForKeys: nil, relativeTo: nil)
+    }
+
+    static func resolveSecurityScopedBookmark(_ data: Data) throws -> (url: URL, isStale: Bool) {
+        var isStale = false
+        let url = try URL(resolvingBookmarkData: data, options: [.withSecurityScope, .withoutUI],
+                          relativeTo: nil, bookmarkDataIsStale: &isStale)
+        return (url, isStale)
+    }
+
+    static func encodeText(_ text: String, encoding: BufferTextEncoding, hasByteOrderMark: Bool) throws -> Data {
+        guard let encoded = text.data(using: encoding.foundationEncoding, allowLossyConversion: false) else {
+            throw BufferFileError.unsupportedEncoding("buffer")
+        }
+        return hasByteOrderMark ? encoding.byteOrderMark + encoded : encoded
+    }
+
+    static func decodeText(_ data: Data, path: String = "buffer") throws -> (text: String, encoding: BufferTextEncoding, hasByteOrderMark: Bool) {
+        // UTF-32 markers must be checked before their UTF-16 prefixes.
+        let markedEncodings: [BufferTextEncoding] = [.utf32LittleEndian, .utf32BigEndian, .utf8, .utf16LittleEndian, .utf16BigEndian]
+        for encoding in markedEncodings where data.starts(with: encoding.byteOrderMark) {
+            let body = Data(data.dropFirst(encoding.byteOrderMark.count))
+            let codeUnitBytes: Int
+            switch encoding {
+            case .utf8: codeUnitBytes = 1
+            case .utf16LittleEndian, .utf16BigEndian: codeUnitBytes = 2
+            case .utf32LittleEndian, .utf32BigEndian: codeUnitBytes = 4
+            }
+            // Foundation can accept truncated UTF-16 data; require complete code units and a lossless round trip.
+            guard body.count % codeUnitBytes == 0,
+                  let text = String(data: body, encoding: encoding.foundationEncoding),
+                  text.data(using: encoding.foundationEncoding, allowLossyConversion: false) == body else {
+                throw BufferFileError.unsupportedEncoding(path)
+            }
+            return (text, encoding, true)
+        }
+        // Unmarked non-UTF8 is ambiguous; refuse to silently turn a binary file into text.
+        guard let text = String(data: data, encoding: .utf8), !data.contains(0) else {
+            throw BufferFileError.unsupportedEncoding(path)
+        }
+        return (text, .utf8, false)
+    }
+
+    private static func signature(of data: Data) -> String {
+        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 
     static func urlWithRequiredExtension(_ url: URL, fileExtension: String) -> URL {
@@ -120,19 +274,12 @@ enum BufferFileService {
             .appendingPathExtension(fileExtension)
     }
 
-    private static func nameWithoutExtension(_ name: String) -> String {
-        let url = URL(fileURLWithPath: name)
-        guard !url.pathExtension.isEmpty else {
-            return name
-        }
-        return url.deletingPathExtension().lastPathComponent
-    }
-
     private static func saveFormat(for fileExtension: String, fallbackKind: BufferKind) -> SaveFormat {
         if let format = saveFormats.first(where: { $0.fileExtension == fileExtension.lowercased() }) {
             return format
         }
-        return saveFormats.first { $0.fileExtension == fallbackKind.preferredFileExtension } ?? saveFormats[0]
+        let preferredExtension = fallbackKind == .note ? "md" : fallbackKind.preferredFileExtension
+        return saveFormats.first { $0.fileExtension == preferredExtension } ?? saveFormats[0]
     }
 
     @MainActor
@@ -144,7 +291,7 @@ enum BufferFileService {
         }
     }
 
-    private static func tags(for fileExtension: String) -> [String] {
+    static func tags(for fileExtension: String) -> [String] {
         var tags = ["file", BufferKind.inferred(fromFileExtension: fileExtension).rawValue]
         if !fileExtension.isEmpty {
             tags.append(fileExtension)
@@ -153,16 +300,16 @@ enum BufferFileService {
     }
 
     private static let saveFormats: [SaveFormat] = [
-        SaveFormat(title: "Q-Macs Note", fileExtension: "qnote", kind: .note),
+        SaveFormat(title: "Qmacs Note", fileExtension: "qnote", kind: .note),
         SaveFormat(title: "Markdown", fileExtension: "md", kind: .note),
         SaveFormat(title: "Plain Text", fileExtension: "txt", kind: .note),
-        SaveFormat(title: "Q-Macs Dashboard", fileExtension: "qdashboard", kind: .dashboard),
-        SaveFormat(title: "Q-Macs Lisp", fileExtension: "qlisp", kind: .lisp),
+        SaveFormat(title: "Qmacs Dashboard", fileExtension: "qdashboard", kind: .dashboard),
+        SaveFormat(title: "Qmacs Lisp", fileExtension: "qlisp", kind: .lisp),
         SaveFormat(title: "Common Lisp", fileExtension: "lisp", kind: .lisp),
         SaveFormat(title: "Emacs Lisp", fileExtension: "el", kind: .lisp),
         SaveFormat(title: "Scheme", fileExtension: "scm", kind: .lisp),
         SaveFormat(title: "RQmod", fileExtension: "rqmod", kind: .rqmod),
-        SaveFormat(title: "Q-Macs Terminal", fileExtension: "qterminal", kind: .terminal),
+        SaveFormat(title: "Qmacs Terminal", fileExtension: "qterminal", kind: .terminal),
         SaveFormat(title: "Shell Script", fileExtension: "sh", kind: .terminal),
         SaveFormat(title: "Log", fileExtension: "log", kind: .terminal),
         SaveFormat(title: "JSON", fileExtension: "json", kind: .note),
