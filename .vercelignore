@@ -1,5 +1,13 @@
 .git/
+._*
 .codex/
+.claude/
+.github/
+.env*
+**/._*
+CLAUDE.md
+Tests/
+iOS/
 .build/
 .swiftpm/
 CoreRust/

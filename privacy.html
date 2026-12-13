@@ -5,80 +5,135 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Q-Macs Editor privacy policy for the landing page and macOS application."
+      content="How Qmacs Editor handles ordinary files, encrypted vaults, recovery drafts, optional cloud storage and support requests on Mac, iPhone and iPad."
     />
-    <meta name="theme-color" content="#173b49" />
-    <title>Privacy — Q-Macs Editor</title>
-    <link rel="icon" href="/assets/qmacs-icon.png" />
+    <meta name="theme-color" content="#030f1f" />
+    <title>Privacy — Qmacs Editor</title>
+    <link rel="icon" href="/assets/qmacs-icon.webp" />
     <link rel="apple-touch-icon" href="/assets/qmacs-icon.png" />
-    <script type="module" crossorigin src="/src/main.js"></script>
+    <meta name="author" content="dr. Šarūnas Grigaliūnas" />
+    <link rel="author" href="https://grigaliunas.uk" />
+    <link rel="canonical" href="https://qmacs.app/privacy.html" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/main.js"></script>
   </head>
-  <body>
-    <nav class="topbar page-topbar" aria-label="Main navigation">
-      <a class="brand" href="/" aria-label="Q-Macs Editor home">
-        <img src="/assets/qmacs-icon.png" alt="" />
-        <span>Q-Macs Editor</span>
-      </a>
-      <div class="navlinks">
-        <a href="/#security">Security</a>
-        <a href="/#rqmod">RQmod</a>
-        <a href="/license.html">License</a>
-      </div>
-    </nav>
+  <body class="subpage">
+    <header>
+      <nav class="topbar" aria-label="Main navigation">
+        <a class="brand" href="/" aria-label="Qmacs Editor home">
+          <img src="/assets/qmacs-icon.webp" alt="" width="40" height="40" />
+          Qmacs Editor
+        </a>
+        <div class="navlinks">
+          <a href="/#whats-new">What’s new</a>
+          <a href="/#workspace">Screenshots</a>
+          <a href="/#security">Security</a>
+          <a href="/support.html">Support</a>
+        </div>
+        <a class="author" href="https://grigaliunas.uk" rel="author">
+          <span>By</span> dr. Šarūnas Grigaliūnas
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+        </a>
+      </nav>
+    </header>
 
     <main class="legal-page">
       <section class="legal-hero">
         <p class="eyebrow">Privacy</p>
         <h1>Privacy Policy</h1>
-        <p>Effective date: July 5, 2026</p>
+        <p>Effective <time datetime="2026-12-06">December 6, 2026</time>. Updated for Qmacs Editor 0.4.0 on <time datetime="2026-12-13">December 13, 2026</time>.</p>
       </section>
 
       <section class="legal-body">
         <h2>Summary</h2>
         <p>
-          Q-Macs Editor is designed as an offline-first encrypted macOS workspace. The current app build does not require an account, does not include analytics, and does not transmit note contents to a developer-operated server.
+          Qmacs Editor lets you edit text files and keep notes in a password-protected vault on Mac, iPhone and iPad. You can use local storage without creating a Qmacs account. The apps contain no advertising or analytics. The developer does not receive your vault, notes or master password from the apps.
         </p>
 
-        <h2>Landing Page</h2>
+        <h2>Website hosting</h2>
         <p>
-          This website is hosted on Vercel. Vercel may process standard hosting logs such as IP address, request path, user agent, timestamp, and similar operational data needed to deliver and secure the site.
+          Vercel hosts this website and may process standard hosting logs to deliver and secure it. These logs may include your IP address, request path, user agent, timestamp and similar operational data.
         </p>
 
-        <h2>macOS App</h2>
+        <h2>Ordinary files and encrypted notes</h2>
         <p>
-          The app stores user-created buffers locally. Ordinary file buffers remain editable without unlocking the encrypted vault. Vault payloads are encrypted before durable storage using the app's Rust cryptographic core and are saved in the selected local vault folder, defaulting to ~/.qmacs. The current build does not sync data to a Q-Macs server.
+          Documents in <strong>Files</strong> on Mac and <strong>Text Files</strong> on iPhone and iPad are ordinary plaintext files. They remain editable while the vault is locked. A storage provider can read them if you save them there. RQmod documents follow the same storage rules as other documents in the location you choose.
+        </p>
+        <p>
+          The Rust core encrypts vault contents on your device before writing <code>vault.qmacs</code>. New vaults in Qmacs 0.4.0 use a fixed-size file. Each save rewrites the full file, including encrypted document names, note contents, unlock settings and unused space. The file name, format and size remain visible to the storage provider.
+        </p>
+        <p>
+          Existing v2 vaults keep their format unless you choose to convert them on Mac. A v2 file exposes some settings, including which supplemental unlock method is in use. The documents and verification secrets remain encrypted.
         </p>
 
-        <h2>Master Password</h2>
+        <h2>Storage and sync</h2>
         <p>
-          Q-Macs Editor does not store the master password. The vault file stores an encrypted verifier derived through Argon2id and protected with XChaCha20-Poly1305. Changing the master password re-encrypts the local vault with the new password.
+          The iPhone and iPad apps and iCloud-enabled Mac builds use iCloud Drive by default on a fresh installation. Earlier Mac releases used a local folder. An upgrade preserves a previously selected folder or existing local vault. The vault screen shows the location. You can also choose a local folder on any device.
+        </p>
+        <p>
+          When you use iCloud, Apple stores and transfers your encrypted vault through your Apple Account. Apple and other storage providers you choose may process account and connection information, file names, sizes, timestamps and version history under their own privacy policies.
+        </p>
+        <p>
+          On iPhone or iPad, <strong>Sync Settings</strong> lets you select a local folder, another Files provider such as Google Drive or Dropbox, a Git working copy or a GitHub repository. For a direct GitHub connection, the app sends the repository path, branch, access token and encrypted vault to GitHub over HTTPS. Each successful save creates a commit.
+        </p>
+        <p>
+          The app stores the GitHub token in the device-only Keychain between requests. Choose <strong>Forget Saved Token…</strong> in GitHub settings to remove it from the device. You can also revoke the token on GitHub.
         </p>
 
-        <h2>Multi-Factor Authentication</h2>
+        <h2>Backups and removal</h2>
         <p>
-          TOTP MFA secrets are encrypted inside the local vault file before storage. Security-key code mode stores only an encrypted verifier for the key code. MFA data is local and is not transmitted by the current build.
+          When the Mac app replaces an existing vault, it retains the preceding encrypted file as <code>vault.qmacs.backup</code> in the same folder. After a password change, that backup still requires the previous password. A legacy import or conversion to the new format preserves the encrypted original as the backup until the next replacement. The backup follows the sync and retention settings of its folder.
+        </p>
+        <p>
+          Changing locations leaves the source file in place. To remove a vault, delete its file, backups and exported copies from the locations where you stored them. Your provider may retain deleted files, backups and earlier Git commits. Use the provider’s trash, retention or repository controls to manage these copies.
         </p>
 
-        <h2>RQmod Models</h2>
+        <h2>Local settings and folder access</h2>
         <p>
-          RQmod text buffers are treated like other editor buffers. They remain local unless you export or distribute them yourself.
+          On Mac, <code>~/.qmacs/config.json</code> stores appearance and syntax preferences, the auto-lock interval, folder paths and access bookmarks. It excludes document text, master passwords and supplemental authentication codes. The sandboxed app needs your folder selection through <strong>Settings › Files › Allow ~/.qmacs Access…</strong> to save preferences there. App defaults remember the configuration folder and vault location.
+        </p>
+        <p>
+          Theme JSON, the selected palette and syntax mode stay in local preferences. Qmacs does not send them to the developer. On iPhone and iPad, the app stores the selected provider and file permissions on your device.
         </p>
 
-        <h2>Themes and Syntax</h2>
+        <h2>Master password and vault encryption</h2>
         <p>
-          Theme JSON, selected palette, and selected syntax mode are local app preferences. They are not sent to Q-Macs servers by the current build.
+          Qmacs keeps the master password in memory while the vault is unlocked so it can save encrypted changes. It does not store the password in configuration. The vault contains an encrypted password verifier. Changing the password re-encrypts the current vault.
+        </p>
+        <p>
+          The v3 vault format uses Argon2id for password derivation, ML-KEM-1024 for key encapsulation, HKDF-SHA-256 for key derivation and XChaCha20-Poly1305 for authenticated encryption. Someone with a copy of the file can attempt to guess the password offline. The format has not undergone independent security review.
+        </p>
+
+        <h2>Supplemental unlock checks</h2>
+        <p>
+          Qmacs checks time-based codes (TOTP) and static codes locally. The vault holds an encrypted TOTP secret or an encrypted verifier for a static code. These travel with the encrypted vault if you sync it. Someone who has both the file and the master password can decrypt the contents outside the app. Qmacs does not implement FIDO2 hardware authentication.
+        </p>
+
+        <h2>Recovery drafts and editing history</h2>
+        <p>
+          The apps keep recovery data on the device. Vault recovery checkpoints on iPhone and iPad are encrypted. On Mac, Qmacs keeps recovery files in its local Application Support folder. Ordinary file drafts contain plaintext. Vault drafts, including temporary writes, use password-protected encryption keys. After a crash, restoring a Mac vault draft requires the original credentials and produces a separate encrypted vault when saved.
+        </p>
+        <p>
+          Locking the vault removes its documents, previews and undo histories from the editor. Ordinary files stay available. Copies of text or credentials can remain in process memory. Vault encryption protects stored data. An unlocked app or compromised operating system can expose the contents.
         </p>
 
         <h2>Contact</h2>
         <p>
-          For privacy questions, contact the project maintainer through the support channel listed in the App Store or project repository.
+          If you contact support, we use the address and information you send to respond to your request. For privacy questions or requests about support correspondence, use the contact details on the <a href="/support.html">Support page</a>.
         </p>
       </section>
     </main>
 
-    <footer class="footer">
-      <span>Q-Macs Editor</span>
-      <span><a href="/">Home</a> · <a href="/license.html">License</a></span>
+    <footer>
+      <div class="footer">
+        <div>Qmacs Editor <span>by <a href="https://grigaliunas.uk" rel="author">dr. Šarūnas Grigaliūnas</a></span></div>
+        <nav aria-label="Footer">
+          <a href="/support.html">Support</a>
+          <a href="/privacy.html" aria-current="page">Privacy</a>
+          <a href="/license.html">License</a>
+          <a href="https://qgpl.org/" rel="noreferrer">QGPL v3.0</a>
+        </nav>
+      </div>
     </footer>
   </body>
 </html>

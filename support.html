@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Help for Qmacs Editor 0.4.0 on Mac, iPhone and iPad. Set up a vault, share it through iCloud Drive, convert an older vault or recover unsaved edits."
+    />
+    <meta name="theme-color" content="#030f1f" />
+    <title>Support — Qmacs Editor</title>
+    <link rel="icon" href="/assets/qmacs-icon.webp" />
+    <link rel="apple-touch-icon" href="/assets/qmacs-icon.png" />
+    <meta name="author" content="dr. Šarūnas Grigaliūnas" />
+    <link rel="author" href="https://grigaliunas.uk" />
+    <link rel="canonical" href="https://qmacs.app/support.html" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body class="subpage">
+    <header>
+      <nav class="topbar" aria-label="Main navigation">
+        <a class="brand" href="/" aria-label="Qmacs Editor home">
+          <img src="/assets/qmacs-icon.webp" alt="" width="40" height="40" />
+          Qmacs Editor
+        </a>
+        <div class="navlinks">
+          <a href="/#whats-new">What’s new</a>
+          <a href="/#workspace">Screenshots</a>
+          <a href="/#security">Security</a>
+          <a href="/support.html" aria-current="page">Support</a>
+        </div>
+        <a class="author" href="https://grigaliunas.uk" rel="author">
+          <span>By</span> dr. Šarūnas Grigaliūnas
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+        </a>
+      </nav>
+    </header>
+
+    <main class="legal-page">
+      <section class="legal-hero">
+        <p class="eyebrow">Support</p>
+        <h1>Qmacs Editor Support</h1>
+        <p>Help with Qmacs Editor 0.4.0 on Mac, iPhone and iPad.</p>
+      </section>
+
+      <section class="legal-body">
+        <h2>Contact support</h2>
+        <p>
+          Email <a href="mailto:forall@tuta.com?subject=Qmacs%20Editor%20Support">forall@tuta.com</a> with your device model, operating system, app version and build number. Describe what you expected and what happened. We typically respond within 2–3 business days.
+        </p>
+        <p>
+          On Mac, find the app version under <strong>Qmacs Editor › About Qmacs Editor</strong>. The version under <strong>Core › Version</strong> in Settings refers to the Rust core. Keep passwords, unlock codes, access tokens and private documents out of support messages.
+        </p>
+        <p>
+          <a href="#vault-setup">Set up a vault</a> · <a href="#migration">Convert an older vault</a> · <a href="#recovery">Recover edits</a> · <a href="#mac-files">Work with Mac files</a>
+        </p>
+
+        <h2 id="vault-setup">Set up a vault</h2>
+        <p>
+          A vault keeps your notes together in one encrypted file, <code>vault.qmacs</code>. It opens inside Qmacs. Ordinary documents in <strong>Files</strong> on Mac and <strong>Text Files</strong> on iPhone and iPad are plaintext. They remain available while the vault is locked.
+        </p>
+
+        <h3>Where should I keep the vault?</h3>
+        <p>
+          New installations with iCloud Drive enabled look for <code>iCloud Drive / Qmacs Editor / vault.qmacs</code>. To share a vault, enable iCloud Drive and use the same Apple Account and vault password on each device. Update all devices to Qmacs 0.4.0 or later before sharing a new vault.
+        </p>
+        <p>
+          An upgraded Mac keeps its previous vault location. Check the folder shown on the vault screen. Choose <strong>Qmacs › Use iCloud Drive</strong> to open the shared location or <strong>Choose Folder</strong> to select a local folder. Switching locations leaves the original file in place.
+        </p>
+        <p>
+          On iPhone or iPad, open <strong>Sync Settings › Other Files Location › Choose Folder…</strong> and select a folder under <strong>On My iPhone</strong> or <strong>On My iPad</strong> for local storage. If you switch to an empty destination, <strong>Copy Previous Vault Here</strong> copies your previous vault when available. <strong>Create Vault</strong> starts a separate one.
+        </p>
+
+        <h3>How do I create my first note?</h3>
+        <p>
+          Choose an empty folder. On Mac, select <strong>Locked Vault</strong> in the sidebar and set <strong>Fixed image size</strong>. On iPhone and iPad, set <strong>Vault image size</strong>. Choose 1, 2, 4, 8, 16 or 32 MiB. The default is 4 MiB. Allow room for encryption and document metadata. The size stays fixed, and each save rewrites the full encrypted file.
+        </p>
+        <p>
+          Enter a strong, unique master password and select <strong>Create Vault</strong>. Keep the password somewhere safe. Qmacs has no password reset service.
+        </p>
+        <p>
+          On Mac, choose <strong>Qmacs › New Vault Note</strong>. Press <strong>⌘S</strong> or choose <strong>Qmacs › Save Encrypted Vault</strong> to save. On iPhone or iPad, tap <strong>New Note</strong>. Edits save automatically. Wait for <strong>Saved</strong> before switching devices.
+        </p>
+        <p>
+          Choose <strong>Lock Vault</strong> when you finish. On iPhone and iPad, Qmacs also locks in the background. To return to your notes, choose <strong>Unlock Vault</strong> and enter your password and any required code.
+        </p>
+
+        <h3>Can I use a different provider on iPhone or iPad?</h3>
+        <p>
+          Open <strong>Sync Settings</strong> to choose a provider. Google Drive and Dropbox appear in Files after you install and enable their apps. You can also select a Git working copy and manage commits in your Git client. A direct GitHub connection uses a repository access token and creates a commit for each successful save.
+        </p>
+        <p>
+          For ordinary UTF-8 documents, open <strong>Text Files</strong> and choose <strong>Save</strong> or <strong>Save a Copy…</strong>. These files stay outside the vault.
+        </p>
+
+        <h2 id="migration">Convert an older vault</h2>
+        <p>
+          Qmacs 0.4.0 opens and saves existing v2 vaults in their original format. You can keep using v2. Conversion to a fixed-size v3 image is optional and available on Mac.
+        </p>
+        <p>
+          Before converting, make a separate backup and update every device that uses the vault to Qmacs 0.4.0 or later. Earlier versions cannot open the new image.
+        </p>
+        <p>
+          On Mac, unlock the vault and select <strong>Unlocked Vault</strong> in the sidebar or open <strong>Settings › Security</strong>. Choose the size, select <strong>Convert to PQC Image…</strong> and confirm. The previous encrypted file stays in <code>vault.qmacs.backup</code> until the next vault replacement.
+        </p>
+        <p>
+          For a trusted legacy vault that requires import, select its folder while locked, enter its unlock details and choose <strong>Qmacs › Import Legacy Vault…</strong>. Review the confirmation before proceeding. These older files lack the current metadata checks. Import preserves the encrypted original as a backup.
+        </p>
+
+        <h2 id="recovery">Recover edits and resolve conflicts</h2>
+        <p>
+          <strong>Keep Qmacs running if edits are only in memory.</strong> If the vault locked with pending changes, unlock it with the original session password and any required code. Reconnect its folder if needed and retry saving.
+        </p>
+
+        <h3>What if my vault fills up?</h3>
+        <p>
+          The last saved file stays intact. Shorten the contents and save again. On Mac, <strong>Save Encrypted Copy and Lock…</strong> can also create a separate vault at a larger size if the contents fit within 32 MiB. Reopen the new folder with <strong>Choose Folder</strong>. The original keeps its previous size.
+        </p>
+
+        <h3>What if another device changed the vault?</h3>
+        <p>
+          Preserve your edits before reloading. On Mac, choose <strong>Save Encrypted Copy and Lock…</strong> and select a new folder. On iPhone or iPad, choose <strong>Export Encrypted Copy…</strong> in the note actions menu. Keep both versions until you have checked which changes to retain.
+        </p>
+
+        <h3>Can I restore a draft after a crash on Mac?</h3>
+        <p>
+          Choose <strong>Review Drafts…</strong> to see the last completed checkpoint. Ordinary files reopen as unsaved copies. Vault drafts require the original credentials and save to a separate encrypted vault. Edits made after the last checkpoint may be lost.
+        </p>
+
+        <h3>Why won’t my vault unlock?</h3>
+        <p>
+          Check the folder shown on the lock screen and confirm that you are using the password for that copy. If you use an authenticator, enter a current code. A backup from before a password change still needs the old password. Support cannot recover a forgotten password.
+        </p>
+
+        <h2>Passwords and backups on Mac</h2>
+        <h3>How do I change my master password?</h3>
+        <p>
+          Unlock the vault, open <strong>Settings › Security</strong>, enter and confirm the new password, then choose <strong>Change Password</strong>. Qmacs re-encrypts the vault and its saved snapshots. When the Mac replaces a vault, it keeps one preceding encrypted file as <code>vault.qmacs.backup</code> in the same folder. Keep separate backups for a longer history.
+        </p>
+
+        <h3>How do I set up an extra unlock check?</h3>
+        <p>
+          Under <strong>MFA Method</strong>, choose a time-based code (TOTP), a static code or no extra check. For TOTP, add the displayed secret to your authenticator app and confirm the current code. A hardware token can supply a static password. Qmacs does not implement FIDO2. The app checks these codes locally. Someone with the file and master password can still decrypt its contents outside Qmacs.
+        </p>
+
+        <h2 id="mac-files">Work with files on Mac</h2>
+        <h3>Why does the editor open with Untitled.md?</h3>
+        <p>
+          <code>Untitled.md</code> is a blank Markdown document in <strong>Files</strong>. Type your text, then choose <strong>File › Save</strong> or <strong>Save As…</strong> to name it and choose a location. Open or create more documents as needed. There is no fixed document count limit.
+        </p>
+
+        <h3>How do I change the default Save As folder?</h3>
+        <p>
+          Under <strong>Settings › Files › Default File Folder</strong>, choose <strong>Choose Folder</strong> or <strong>Use Documents</strong>. The initial folder is Documents. Changing it leaves existing files and the vault in place.
+        </p>
+
+        <h3>Why does Qmacs ask for folder access?</h3>
+        <p>
+          Mac preferences and folder bookmarks live in <code>~/.qmacs/config.json</code>. The configuration excludes document text and passwords. To grant the sandboxed app access, lock the vault, choose <strong>Settings › Files › Allow ~/.qmacs Access…</strong> and select the <code>.qmacs</code> folder in your home directory.
+        </p>
+
+        <h3>How do Undo and Redo work?</h3>
+        <p>
+          Use the inspector or the <strong>Edit</strong> menu. Each document has its own editing history. Locking the vault clears vault documents and their undo histories from the editor. Ordinary files remain available.
+        </p>
+
+        <h3>What if another app changes an open file?</h3>
+        <p>
+          Qmacs checks for changes on disk before saving. If it detects a conflict, it stops the save and keeps your edits. Use <strong>Save As…</strong> with a different name to preserve both versions. Then reopen the original file from disk. Opening an already open document selects its existing editor view. If a replacement destination changes after you confirm it, Qmacs rejects the save.
+        </p>
+
+        <h3>How do I reopen the main window?</h3>
+        <p>
+          Choose <strong>Window › Qmacs Editor Window</strong>, press <strong>⌘0</strong> or click the app’s Dock icon.
+        </p>
+
+        <h2>System requirements</h2>
+        <p>
+          Qmacs Editor 0.4.0 requires a Mac with Apple silicon and macOS 14 or later, an iPhone with iOS 17 or later, or an iPad with iPadOS 17 or later.
+        </p>
+
+        <h2>Privacy and licensing</h2>
+        <p>
+          Read the <a href="/privacy.html">Privacy Policy</a> for details about data handling. The <a href="/license.html">Quantum General Public License (QGPL) v3.0</a> governs distribution.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer">
+        <div>Qmacs Editor <span>by <a href="https://grigaliunas.uk" rel="author">dr. Šarūnas Grigaliūnas</a></span></div>
+        <nav aria-label="Footer">
+          <a href="/support.html" aria-current="page">Support</a>
+          <a href="/privacy.html">Privacy</a>
+          <a href="/license.html">License</a>
+          <a href="https://qgpl.org/" rel="noreferrer">QGPL v3.0</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

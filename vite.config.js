@@ -7,7 +7,8 @@ export default defineConfig({
       input: {
         main: resolve(__dirname, 'index.html'),
         privacy: resolve(__dirname, 'privacy.html'),
-        license: resolve(__dirname, 'license.html')
+        license: resolve(__dirname, 'license.html'),
+        support: resolve(__dirname, 'support.html')
       }
     }
   }
