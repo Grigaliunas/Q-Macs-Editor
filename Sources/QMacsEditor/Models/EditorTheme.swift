@@ -97,7 +97,7 @@ struct EditorTheme: Codable, Hashable, Identifiable {
 
     static let qMacs = EditorTheme(
         id: "q-macs",
-        name: "Q-Macs",
+        name: "Qmacs",
         isDark: true,
         background: "#1c1c1c",
         foreground: "#d0d0d0",

@@ -7,31 +7,36 @@ struct SidebarView: View {
         List(selection: $store.selectedBufferID) {
             Section("Files") {
                 ForEach(store.filteredFileBuffers) { buffer in
-                    BufferRow(buffer: buffer)
+                    BufferRow(buffer: buffer, isDirty: store.isBufferDirty(buffer))
                         .tag(buffer.id)
                         .contextMenu { bufferMenu(for: buffer) }
                 }
             }
 
             Section("Vault") {
-                if store.isLocked {
-                    VaultStatusRow(
-                        title: store.vaultStatusTitle,
-                        detail: store.vaultStatusDetail,
-                        isLocked: true
-                    )
-                    .tag(WorkspaceStore.lockedVaultSelectionID)
-                } else {
+                VaultStatusRow(
+                    title: store.vaultStatusTitle,
+                    detail: store.vaultStatusDetail,
+                    isLocked: store.isLocked
+                )
+                .tag(WorkspaceStore.lockedVaultSelectionID)
+
+                if !store.isLocked {
                     ForEach(store.filteredVaultBuffers) { buffer in
-                        BufferRow(buffer: buffer)
+                        BufferRow(buffer: buffer, isDirty: store.isBufferDirty(buffer))
                             .tag(buffer.id)
                             .contextMenu { bufferMenu(for: buffer) }
                     }
 
-                    if store.filteredVaultBuffers.isEmpty {
-                        Text("No vault buffers")
-                            .foregroundStyle(.secondary)
+                    if !store.closedVaultBufferIDs.isEmpty {
+                        Button("Show All Vault Documents") { store.showAllVaultBuffers() }
                     }
+                    Button {
+                        store.createVaultBuffer()
+                    } label: {
+                        Label("New Vault Note", systemImage: "doc.badge.plus")
+                    }
+                    .disabled(store.isBusy)
                 }
             }
         }
@@ -65,11 +70,17 @@ struct SidebarView: View {
             store.duplicateSelectedBuffer()
         }
 
-        Button("Close Buffer", role: .destructive) {
+        Button("Close Document") {
             store.selectedBufferID = buffer.id
-            store.deleteSelectedBuffer()
+            store.closeSelectedBuffer()
         }
 
+        if buffer.location == .vault {
+            Button("Delete from Vault…", role: .destructive) {
+                store.selectedBufferID = buffer.id
+                store.deleteSelectedVaultBuffer()
+            }
+        }
         if buffer.location == .file, buffer.sourcePath != nil {
             Button("Move File to Trash", role: .destructive) {
                 store.selectedBufferID = buffer.id
@@ -81,6 +92,7 @@ struct SidebarView: View {
 
 private struct BufferRow: View {
     let buffer: EditorBuffer
+    let isDirty: Bool
 
     var body: some View {
         HStack(spacing: 10) {
@@ -89,7 +101,10 @@ private struct BufferRow: View {
                 .frame(width: 16)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(buffer.title)
+                HStack {
+                    Text(buffer.title)
+                    if isDirty { Image(systemName: "circle.fill").font(.system(size: 6)).accessibilityLabel("Unsaved changes") }
+                }
                     .lineLimit(1)
 
                 Text(rowDetail)
@@ -101,7 +116,8 @@ private struct BufferRow: View {
     }
 
     private var rowDetail: String {
-        let suffix = buffer.location == .vault ? "vault.qmacs" : buffer.kind.fileExtensionLabel
+        let fileExtension = URL(fileURLWithPath: buffer.sourcePath ?? buffer.title).pathExtension
+        let suffix = buffer.location == .vault ? "vault.qmacs" : (fileExtension.isEmpty ? buffer.kind.fileExtensionLabel : "." + fileExtension)
         let tags = buffer.tags.joined(separator: " ")
         return tags.isEmpty ? suffix : "\(tags) - \(suffix)"
     }

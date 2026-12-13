@@ -32,11 +32,18 @@ let package = Package(
                     "-L", rustReleaseLibraryPath,
                     "-lqmacs_core",
                     "-Xlinker", "-rpath",
-                    "-Xlinker", rustReleaseLibraryPath,
-                    "-Xlinker", "-rpath",
                     "-Xlinker", "@executable_path/../Frameworks"
                 ])
             ]
+        ),
+        .testTarget(
+            name: "QMacsEditorTests",
+            dependencies: ["QMacsEditor"],
+            path: "Tests/QMacsEditorTests",
+            linkerSettings: [.unsafeFlags([
+                "-L", rustReleaseLibraryPath, "-lqmacs_core",
+                "-Xlinker", "-rpath", "-Xlinker", rustReleaseLibraryPath
+            ])]
         )
     ]
 )

@@ -2,44 +2,82 @@ import SwiftUI
 
 struct LockView: View {
     @Bindable var store: WorkspaceStore
+    @FocusState private var passwordFocused: Bool
 
     var body: some View {
-        VStack(spacing: 20) {
-            Image(systemName: "lock.shield")
-                .font(.system(size: 44, weight: .semibold))
+        ScrollView {
+            VStack(spacing: 18) {
+                Image(systemName: store.isLocked ? "lock.shield" : "lock.open")
+                    .font(.system(size: 40, weight: .semibold))
+                    .foregroundStyle(.secondary)
+
+                Text(store.isLocked ? "Encrypted Vault" : "Unlocked Vault")
+                    .font(.title.bold())
+
+                VStack(alignment: .leading, spacing: 8) {
+                    LabeledContent("Folder", value: store.vaultDirectoryDisplayPath)
+                    LabeledContent("File", value: store.vaultFileStatus)
+                    if store.canUnlockVault {
+                        LabeledContent("MFA", value: store.vaultMFASummary)
+                    }
+                    if !store.isLocked {
+                        LabeledContent("Documents", value: "\(store.buffers.filter { $0.location == .vault }.count)")
+                        if store.canConvertVaultToImage {
+                            LabeledContent("Format", value: store.vaultStatusDetail)
+                        }
+                    }
+                }
+                .font(.callout)
                 .foregroundStyle(.secondary)
+                .truncationMode(.middle)
 
-            Text("Encrypted Vault")
-                .font(.system(size: 30, weight: .semibold))
-
-            VStack(alignment: .leading, spacing: 8) {
-                LabeledContent("Folder", value: store.vaultDirectoryDisplayPath)
-                LabeledContent("File", value: store.vaultExists ? "vault.qmacs" : "Not created")
-                LabeledContent("MFA", value: store.vaultMFASummary)
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .frame(width: 420, alignment: .leading)
-
-            SecureField("Master Password", text: $store.masterPassword)
-                .textFieldStyle(.roundedBorder)
-                .frame(width: 420)
-                .onSubmit {
-                    store.unlock()
+                if store.isLocked {
+                    lockedControls
+                } else {
+                    VaultImageOptions(store: store)
+                    HStack {
+                        Button {
+                            store.createVaultBuffer()
+                        } label: {
+                            Label("New Vault Note", systemImage: "doc.badge.plus")
+                        }
+                        .buttonStyle(.borderedProminent)
+                        Button { store.lock() } label: {
+                            Label("Lock Vault", systemImage: "lock")
+                        }
+                    }
                 }
 
-            PasswordStrengthLine(strength: store.masterPasswordStrength)
-                .frame(width: 420, alignment: .leading)
-
-            if store.vaultExists {
-                MFAUnlockField(store: store)
-                    .frame(width: 420)
-            } else {
-                MFASetupControls(store: store, includeApplyButton: false)
-                    .frame(width: 420, alignment: .leading)
+                Text(store.isBusy ? store.operationDescription : store.statusMessage)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .disabled(store.isBusy)
+            .frame(maxWidth: 420)
+            .padding(24)
+            .frame(maxWidth: .infinity)
+        }
+        .defaultScrollAnchor(.center)
+        .defaultFocus($passwordFocused, true)
+        .onChange(of: store.isBusy) { _, busy in
+            if !busy && store.isLocked { passwordFocused = true }
+        }
+    }
 
-            HStack {
+    @ViewBuilder
+    private var lockedControls: some View {
+        if store.canUnlockVault || store.canCreateVault {
+            SecureField("Master Password", text: $store.masterPassword)
+                .textFieldStyle(.roundedBorder)
+                .focused($passwordFocused)
+                .onSubmit {
+                    if store.canUnlockVault { store.unlock() }
+                }
+
+            if store.canUnlockVault {
+                MFAUnlockField(store: store)
                 Button {
                     store.unlock()
                 } label: {
@@ -47,7 +85,13 @@ struct LockView: View {
                         .frame(width: 150)
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(!store.vaultExists)
+            } else {
+                VStack(alignment: .leading, spacing: 12) {
+                    PasswordStrengthLine(strength: store.masterPasswordStrength)
+                    VaultImageOptions(store: store)
+                    MFASetupControls(store: store, includeApplyButton: false)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
 
                 Button {
                     store.createVault()
@@ -55,36 +99,28 @@ struct LockView: View {
                     Label("Create Vault", systemImage: "externaldrive.badge.plus")
                         .frame(width: 150)
                 }
-                .disabled(store.vaultExists)
+                .buttonStyle(.borderedProminent)
             }
-
-            HStack {
-                Button {
-                    store.chooseVaultDirectory()
-                } label: {
-                    Label("Choose Folder", systemImage: "folder")
-                }
-
-                Button {
-                    store.resetVaultDirectory()
-                } label: {
-                    Label("Use ~/.qmacs", systemImage: "house")
-                }
-            }
-
-            Text(store.statusMessage)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(2)
-                .frame(width: 420)
-
-            Text("Master password is not stored. Q-Macs keeps only an encrypted Argon2id verifier inside vault.qmacs.")
-                .font(.caption)
-                .foregroundStyle(.tertiary)
-                .multilineTextAlignment(.center)
-                .frame(width: 420)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(28)
+
+        HStack {
+            Button {
+                store.chooseVaultDirectory()
+            } label: {
+                Label("Choose Folder", systemImage: "folder")
+            }
+
+            Button {
+                if store.usesICloudVault { Task { await store.refreshCloudVault() } }
+                else { store.resetVaultDirectory() }
+            } label: {
+                Label(store.usesICloudVault ? "Refresh iCloud Drive" : "Use iCloud Drive", systemImage: "icloud")
+            }
+        }
+        .disabled(store.hasLockedDraft)
+
+        if store.vaultExists && !store.hasLockedDraft {
+            Button("Import Legacy Vault…") { store.importLegacyVault() }
+        }
     }
 }

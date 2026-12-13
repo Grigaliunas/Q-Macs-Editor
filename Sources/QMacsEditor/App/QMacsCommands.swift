@@ -2,11 +2,24 @@ import SwiftUI
 
 struct QMacsCommands: Commands {
     let store: WorkspaceStore
+    @Environment(\.openWindow) private var openWindow
 
     var body: some Commands {
+        CommandGroup(replacing: .help) {
+            Link("Qmacs Editor Support", destination: URL(string: "https://q-macs-editor.vercel.app/support.html")!)
+            Link("Privacy Policy", destination: URL(string: "https://q-macs-editor.vercel.app/privacy.html")!)
+        }
+
+        CommandGroup(after: .windowList) {
+            Button("Qmacs Editor Window") {
+                openWindow(id: "main")
+            }
+            .keyboardShortcut("0", modifiers: [.command])
+        }
+
         CommandGroup(replacing: .newItem) {
             Menu("New File") {
-                Button("Note") {
+                Button("Markdown") {
                     store.createBuffer(kind: .note)
                 }
                 .keyboardShortcut("n", modifiers: [.command])
@@ -57,9 +70,10 @@ struct QMacsCommands: Commands {
 
             Divider()
 
-            Button("Close Buffer") {
-                store.deleteSelectedBuffer()
+            Button("Close Document") {
+                store.closeSelectedBuffer()
             }
+            .keyboardShortcut("w", modifiers: [.command])
             .disabled(store.selectedBuffer == nil)
 
             Button("Move File to Trash") {
@@ -68,7 +82,7 @@ struct QMacsCommands: Commands {
             .disabled(!store.selectedBufferHasSourceFile)
         }
 
-        CommandMenu("Q-Macs") {
+        CommandMenu("Qmacs") {
             Button("New Vault Note") {
                 store.createVaultBuffer(kind: .note)
             }
@@ -100,23 +114,38 @@ struct QMacsCommands: Commands {
             .disabled(store.isLocked)
 
             Button("Unlock Encrypted Vault") {
-                store.loadEncryptedVault()
+                openWindow(id: "main")
+                store.unlock()
             }
             .keyboardShortcut("u", modifiers: [.command, .shift])
-            .disabled(!store.isLocked || !store.vaultExists)
+            .disabled(store.isBusy || !store.isLocked || !store.canUnlockVault)
 
-            Button("Create Encrypted Vault") {
-                store.createVault()
+            Button("Create Encrypted Vault…") {
+                openWindow(id: "main")
+                store.selectedBufferID = WorkspaceStore.lockedVaultSelectionID
             }
-            .disabled(!store.isLocked || store.vaultExists)
+            .disabled(store.isBusy || !store.canCreateVault)
 
             Button("Choose Vault Folder") {
                 store.chooseVaultDirectory()
             }
+            .disabled(store.hasLockedDraft)
+
+            Button("Use iCloud Drive") { store.resetVaultDirectory() }
+                .disabled(store.hasLockedDraft || store.isBusy || store.usesICloudVault)
+
+            Button("Import Legacy Vault…") { store.importLegacyVault() }
+                .disabled(!store.isLocked || store.isBusy || store.hasLockedDraft || !store.vaultExists)
 
             Divider()
 
-            Button("Run Lisp") {
+            Button("Run Current Lisp Document") {
+                store.runCurrentLispDocument()
+            }
+            .keyboardShortcut(.return, modifiers: .command)
+            .disabled(!store.canRunCurrentLispDocument)
+
+            Button("Run Settings Lisp Query") {
                 store.runLisp()
             }
             .keyboardShortcut("r", modifiers: [.command, .shift])
@@ -137,7 +166,7 @@ struct QMacsCommands: Commands {
                 store.selectTheme(EditorTheme.dark.id)
             }
 
-            Button("Theme: Q-Macs") {
+            Button("Theme: Qmacs") {
                 store.selectTheme(EditorTheme.qMacs.id)
             }
 
@@ -152,9 +181,11 @@ struct QMacsCommands: Commands {
             }
 
             Button(store.isLocked ? "Unlock Vault" : "Lock Vault") {
+                if store.isLocked { openWindow(id: "main") }
                 store.toggleLock()
             }
             .keyboardShortcut("l", modifiers: [.command, .shift])
+            .disabled(store.isLocked && store.isBusy)
         }
     }
 }

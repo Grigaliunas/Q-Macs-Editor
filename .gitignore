@@ -6,3 +6,18 @@ web-dist/
 node_modules/
 .vercel/
 .DS_Store
+._*
+.env*
+
+iOS/Frameworks/
+xcuserdata/
+*.xcuserstate
+
+# Local signing material and private vaults
+*.p8
+*.p12
+*.mobileprovision
+*.provisionprofile
+*.qmacs
+*.qmacs.backup
+!iOS/Tests/VaultFixtures/mac-v2-fixture.qmacs

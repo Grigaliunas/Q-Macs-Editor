@@ -17,9 +17,43 @@ struct MFAUnlockField: View {
     @Bindable var store: WorkspaceStore
 
     var body: some View {
-        if store.vaultRequiresMFA {
+        if store.showUnlockCode {
             SecureField(store.mfaUnlockPrompt, text: $store.mfaCode)
                 .textFieldStyle(.roundedBorder)
+                .onSubmit { store.unlock() }
+        }
+    }
+}
+
+struct VaultImageOptions: View {
+    @Bindable var store: WorkspaceStore
+    @State private var confirmConversion = false
+
+    var body: some View {
+        if store.canCreateVault || store.canConvertVaultToImage {
+            VStack(alignment: .leading, spacing: 8) {
+                Picker("Fixed image size", selection: $store.newVaultImageSizeMiB) {
+                    ForEach(VaultMetadata.imageSizesMiB, id: \.self) { size in
+                        Text("\(size) MiB").tag(size)
+                    }
+                }
+                .pickerStyle(.menu)
+                Text("ML-KEM-1024 protects the key. XChaCha20-Poly1305 encrypts the contents. The size includes encryption overhead and cannot be changed after creation.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if store.canConvertVaultToImage {
+                    Button("Convert to PQC Image…") { confirmConversion = true }
+                        .alert("Convert this vault to a \(store.newVaultImageSizeMiB) MiB image?", isPresented: $confirmConversion) {
+                            Button("Convert") { Task { await store.convertVaultToImage() } }
+                            Button("Cancel", role: .cancel) {}
+                        } message: {
+                            Text("Qmacs will replace vault.qmacs with an image containing all current edits. The previous file replaces vault.qmacs.backup until the next save. Update Qmacs on all devices before converting. Older versions cannot open this image.")
+                        }
+                }
+            }
+        } else if !store.isLocked, let size = store.vaultMetadata?.imageSizeMiB {
+            LabeledContent("Image", value: "\(size) MiB · ML-KEM-1024 + XChaCha20-Poly1305")
         }
     }
 }

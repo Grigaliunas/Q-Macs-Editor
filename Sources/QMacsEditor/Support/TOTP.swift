@@ -49,15 +49,15 @@ enum TOTP {
         var components = URLComponents()
         components.scheme = "otpauth"
         components.host = "totp"
-        components.path = "/Q-Macs Editor:\(account)"
+        components.path = "/Qmacs Editor:\(account)"
         components.queryItems = [
             URLQueryItem(name: "secret", value: secret),
-            URLQueryItem(name: "issuer", value: "Q-Macs Editor"),
+            URLQueryItem(name: "issuer", value: "Qmacs Editor"),
             URLQueryItem(name: "algorithm", value: "SHA1"),
             URLQueryItem(name: "digits", value: "\(digits)"),
             URLQueryItem(name: "period", value: "\(Int(period))")
         ]
-        return components.string ?? "otpauth://totp/Q-Macs%20Editor:\(account)?secret=\(secret)"
+        return components.string ?? "otpauth://totp/Qmacs%20Editor:\(account)?secret=\(secret)"
     }
 
     private static func generateCode(secret: String, date: Date) -> String? {

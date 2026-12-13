@@ -1,0 +1,4 @@
+module CQMacsCore {
+    header "qmacs_core.h"
+    export *
+}

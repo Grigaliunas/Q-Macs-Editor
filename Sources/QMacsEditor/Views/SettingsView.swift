@@ -2,24 +2,19 @@ import SwiftUI
 
 struct SettingsView: View {
     @Bindable var store: WorkspaceStore
-    @AppStorage("syncEnabled") private var syncEnabled = false
-    @AppStorage("pqcOnlySync") private var pqcOnlySync = true
-    @AppStorage("autoLockMinutes") private var autoLockMinutes = 10.0
 
     var body: some View {
         TabView {
             Form {
                 Section("Security") {
-                    Toggle("PQC-only sync", isOn: $pqcOnlySync)
-                    Toggle("Network sync", isOn: $syncEnabled)
-                    Slider(value: $autoLockMinutes, in: 1...60, step: 1) {
+                    Slider(value: $store.autoLockMinutes, in: 1...60, step: 1) {
                         Text("Auto-lock")
                     } minimumValueLabel: {
                         Text("1m")
                     } maximumValueLabel: {
                         Text("60m")
                     }
-                    Text("\(Int(autoLockMinutes)) minutes")
+                    Text("\(Int(store.autoLockMinutes)) minutes")
                         .foregroundStyle(.secondary)
                 }
 
@@ -30,44 +25,50 @@ struct SettingsView: View {
                 }
 
                 Section("Vault") {
-                    LabeledContent("Default", value: "~/.qmacs")
+                    LabeledContent("Default", value: "iCloud Drive › Qmacs Editor")
                     LabeledContent("Folder", value: store.vaultDirectoryDisplayPath)
-                    LabeledContent("File", value: store.vaultExists ? "vault.qmacs" : "Not created")
-                    LabeledContent("Password", value: store.vaultPasswordStorageSummary)
-                    LabeledContent("MFA", value: store.vaultMFASummary)
-                    LabeledContent("Rotations", value: "\(store.vaultRotationCount)")
-
-                    HStack {
-                        Button {
-                            store.unlock()
-                        } label: {
-                            Label("Unlock", systemImage: "lock.open")
-                        }
-                        .disabled(!store.isLocked || !store.vaultExists)
-
-                        Button {
-                            store.createVault()
-                        } label: {
-                            Label("Create", systemImage: "externaldrive.badge.plus")
-                        }
-                        .disabled(!store.isLocked || store.vaultExists)
+                    LabeledContent("File", value: store.vaultFileStatus)
+                    if store.displayedVaultMetadata != nil {
+                        LabeledContent("Password", value: store.vaultPasswordStorageSummary)
+                        LabeledContent("Rotations", value: "\(store.vaultRotationCount)")
                     }
-
-                    HStack {
-                        Button {
-                            store.saveEncryptedVault()
-                        } label: {
-                            Label("Save Vault", systemImage: "square.and.arrow.down")
-                        }
-                        .disabled(store.isLocked)
-
-                        Button {
-                            store.lock()
-                        } label: {
-                            Label("Lock", systemImage: "lock")
-                        }
-                        .disabled(store.isLocked)
+                    if store.canUnlockVault {
+                        LabeledContent("MFA", value: store.vaultMFASummary)
                     }
+                    if store.canConvertVaultToImage {
+                        LabeledContent("Format", value: store.vaultStatusDetail)
+                    }
+                    VaultImageOptions(store: store)
+                    if store.isLocked {
+                        if store.canUnlockVault || store.canCreateVault {
+                            SecureField("Master Password", text: $store.masterPassword)
+                                .onSubmit { if store.canUnlockVault { store.unlock() } }
+                        }
+                        if store.canUnlockVault {
+                            MFAUnlockField(store: store)
+                            Button { store.unlock() } label: {
+                                Label("Unlock", systemImage: "lock.open")
+                            }
+                        } else if store.canCreateVault {
+                            PasswordStrengthLine(strength: store.masterPasswordStrength)
+                            MFASetupControls(store: store, includeApplyButton: false)
+                            Button { store.createVault() } label: {
+                                Label("Create", systemImage: "externaldrive.badge.plus")
+                            }
+                        }
+                    } else {
+                        HStack {
+                            Button { store.saveEncryptedVault() } label: {
+                                Label("Save Vault", systemImage: "square.and.arrow.down")
+                            }
+                            Button { store.lock() } label: {
+                                Label("Lock", systemImage: "lock")
+                            }
+                        }
+                    }
+                    Text(store.isBusy ? store.operationDescription : store.statusMessage)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
 
                     HStack {
                         Button {
@@ -77,43 +78,43 @@ struct SettingsView: View {
                         }
 
                         Button {
-                            store.resetVaultDirectory()
+                            if store.usesICloudVault { Task { await store.refreshCloudVault() } }
+                            else { store.resetVaultDirectory() }
                         } label: {
-                            Label("Use Default", systemImage: "house")
+                            Label(store.usesICloudVault ? "Refresh iCloud Drive" : "Use iCloud Drive", systemImage: "icloud")
                         }
+                        .disabled(store.usesICloudVault && !store.isLocked)
                     }
+                    .disabled(store.hasLockedDraft)
                 }
 
-                Section("Master Password") {
-                    SecureField("Current Master Password", text: $store.masterPassword)
-                    PasswordStrengthLine(strength: store.masterPasswordStrength)
+                if !store.isLocked {
+                    Section("Master Password") {
+                        SecureField("New Master Password", text: $store.newMasterPassword)
+                        PasswordStrengthLine(strength: store.newMasterPasswordStrength)
+                            .opacity(store.newMasterPassword.isEmpty ? 0.55 : 1)
 
-                    MFAUnlockField(store: store)
+                        SecureField("Confirm New Password", text: $store.confirmNewMasterPassword)
 
-                    SecureField("New Master Password", text: $store.newMasterPassword)
-                        .disabled(store.isLocked)
-                    PasswordStrengthLine(strength: store.newMasterPasswordStrength)
-                        .opacity(store.newMasterPassword.isEmpty ? 0.55 : 1)
+                        Button {
+                            store.changeMasterPassword()
+                        } label: {
+                            Label("Change Password", systemImage: "key.horizontal")
+                        }
+                        .disabled(store.newMasterPassword.isEmpty)
 
-                    SecureField("Confirm New Password", text: $store.confirmNewMasterPassword)
-                        .disabled(store.isLocked)
-
-                    Button {
-                        store.changeMasterPassword()
-                    } label: {
-                        Label("Change Password", systemImage: "key.horizontal")
+                        Text("Qmacs never stores the master password. It stores an encrypted Argon2id verifier and re-encrypts vault.qmacs when the password changes.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
-                    .disabled(store.isLocked || store.newMasterPassword.isEmpty)
 
-                    Text("Q-Macs never stores the master password. It stores an encrypted Argon2id verifier and re-encrypts vault.qmacs when the password changes.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-
-                Section("MFA") {
-                    MFASetupControls(store: store)
+                    Section("Supplemental Unlock Check") {
+                        Text("Additional local unlock check. It does not provide independent protection if someone has both the vault file and master password.").font(.caption).foregroundStyle(.secondary)
+                        MFASetupControls(store: store)
+                    }
                 }
             }
+            .disabled(store.isBusy)
             .formStyle(.grouped)
             .tabItem {
                 Label("Security", systemImage: "lock.shield")
@@ -128,6 +129,17 @@ struct SettingsView: View {
                     LabeledContent("Words", value: "\(store.selectedBufferWordCount)")
                     LabeledContent("Lines", value: "\(store.selectedBufferLineCount)")
                     LabeledContent("Characters", value: "\(store.selectedBufferCharacterCount)")
+                }
+
+                Section("Default File Folder") {
+                    LabeledContent("Folder", value: store.defaultFilesDirectoryPath)
+                    Button("Choose Folder…") { store.chooseDefaultFilesDirectory() }
+                    Button("Use Documents") { store.resetDefaultFilesDirectory() }
+                    LabeledContent("Configuration", value: store.configurationPath)
+                    Button("Allow ~/.qmacs Access…") { store.authorizeConfigurationDirectory() }
+                        .disabled(!store.isLocked || store.hasLockedDraft)
+                    Text("New Markdown files use this folder in Save As. Local files are separate from vault.qmacs.")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
 
                 Section("Local Files") {
@@ -185,9 +197,9 @@ struct SettingsView: View {
                         .disabled(store.selectedBuffer == nil)
 
                         Button(role: .destructive) {
-                            store.deleteSelectedBuffer()
+                            store.closeSelectedBuffer()
                         } label: {
-                            Label("Close Buffer", systemImage: "xmark.circle")
+                            Label("Close Document", systemImage: "xmark.circle")
                         }
                         .disabled(store.selectedBuffer == nil)
 
@@ -227,6 +239,7 @@ struct SettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            .disabled(store.isBusy)
             .formStyle(.grouped)
             .tabItem {
                 Label("Files", systemImage: "folder")
@@ -286,6 +299,7 @@ struct SettingsView: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            .disabled(store.isBusy)
             .formStyle(.grouped)
             .tabItem {
                 Label("Appearance", systemImage: "paintpalette")
@@ -339,13 +353,21 @@ struct SettingsView: View {
                     LabeledContent("RQmod", value: store.cryptoManifest.rqmod)
                 }
             }
+            .disabled(store.isBusy)
             .formStyle(.grouped)
             .tabItem {
                 Label("Extensions", systemImage: "puzzlepiece.extension")
             }
         }
         .padding(20)
-        .frame(width: 660, height: 640)
+        .frame(
+            minWidth: 640,
+            idealWidth: 700,
+            maxWidth: 900,
+            minHeight: 520,
+            idealHeight: 680,
+            maxHeight: .infinity
+        )
         .preferredColorScheme(store.selectedTheme.preferredColorScheme)
     }
 
